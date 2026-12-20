@@ -164,6 +164,104 @@ def rebuild_outdoor(h: pd.DataFrame) -> tuple[pd.Series, pd.DataFrame]:
     return rebuilt, pd.DataFrame(rows)
 
 
+BATCH_COLS = ["batch", "product", "pack_format", "litres", "target_c", "cool_start_t", "stopped_t", "restarted_t",
+              "cool_end_t", "run_min", "outside_staffing", "cool_start", "cooler_stopped_from", "cooler_restarted",
+              "cool_end"]
+
+# column -> (unit, description) for work/shore-clean-structure.md
+DESCR = {
+    "t": ("time", "Continuous time (plant winter time, no jumps or repeats). Join key for all clean tables."),
+    "plant_time": ("time", "Plant clock as in the raw file (jumps on the DST days). For reports."),
+    "chillers_kw": ("kW", "M4: both chillers (compressors + condenser fans), average over the 15 min from `t`."),
+    "m4_kw": ("kW = kWh/h", "Hourly mean of the four 15-min M4 readings; missing if any reading is missing."),
+    "m4_readings": ("count", "Number of 15-min M4 readings in the hour (4 = complete)."),
+    "glycol_supply_c": ("°C", "Glycol leaving the chillers (spot reading; hourly mean in the hourly table)."),
+    "glycol_return_c": ("°C", "Glycol back to the chillers. An effect of the load: not a model input."),
+    "site_elec_kwh": ("kWh", "Main site electricity meter, energy in the hour."),
+    "outdoor_temp_c": ("°C", "Roof weather station, hourly mean. Missing in the stuck window (cleaned)."),
+    "outdoor_raw_c": ("°C", "Outdoor temperature as received (includes the stuck 16.5 °C readings)."),
+    "outdoor_rebuilt_c": ("°C", "Rebuilt outdoor temperature, stuck window only. Sensitivity checks only."),
+    "outdoor_rh_pct": ("%", "Outdoor relative humidity, hourly mean."),
+    "solar_w_m2": ("W/m²", "Solar radiation, hourly mean."),
+    "cold_store_c": ("°C", "Cold store air, hourly mean. A quality limit, not a model input."),
+    "glass_330ml_l": ("L", "Litres packed in the hour, line A, 330 ml glass."),
+    "can_330ml_l": ("L", "Litres packed in the hour, line A, 330 ml can."),
+    "can_500ml_l": ("L", "Litres packed in the hour, line A, 500 ml can."),
+    "pet_1l_l": ("L", "Litres packed in the hour, line B, 1 l PET."),
+    "pet_1_5l_l": ("L", "Litres packed in the hour, line B, 1.5 l PET."),
+    "cooling_cold_l": ("L", "Litres on the plate cooler in the hour, cooled to 2 °C (glass/can products)."),
+    "cooling_pet_l": ("L", "Litres on the plate cooler in the hour, cooled to 18 °C (PET products)."),
+    "unseen_day": ("flag", "Thu 27 Aug 2026 (withheld; no data)."),
+    "stuck_outdoor": ("flag", "Outdoor sensor stuck (29 Jun 03:00 - 19 Jul 13:00 plant time)."),
+    "sunday": ("flag", "Sunday (plant closed; chillers still run)."),
+    "fault_week": ("flag", "Chiller fault week, 9-15 Nov 2026."),
+    "after_change": ("flag", "On or after the setpoint and valve change, 20 Jul 2026 06:00."),
+    "fit_ok": ("flag", "Hour a model may learn from: M4 present, not fault week, not the unseen day."),
+    "batch": ("id", "Batch number."), "product": ("code", "Product code."),
+    "pack_format": ("text", "Pack format (5 values)."), "litres": ("L", "Litres of finished drink."),
+    "target_c": ("°C", "Plate cooler outlet: 2 °C (glass/can) or 18 °C (PET)."),
+    "cool_start_t": ("time", "Cooling start, continuous time."), "cool_end_t": ("time", "Cooling end, continuous time."),
+    "stopped_t": ("time", "Cooler stopped mid-batch (night/weekend), continuous time."),
+    "restarted_t": ("time", "Cooler restarted, continuous time."),
+    "run_min": ("min", "Cooling minutes, stop period excluded."),
+    "outside_staffing": ("flag", "Cooling started before 06:00 or after 22:00."),
+    "cool_start": ("time", "Cooling start, plant clock."), "cool_end": ("time", "Cooling end, plant clock."),
+    "cooler_stopped_from": ("time", "Stop, plant clock."), "cooler_restarted": ("time", "Restart, plant clock."),
+}
+
+
+def write_structure(loop: pd.DataFrame, h: pd.DataFrame, batch: pd.DataFrame) -> None:
+    """work/shore-clean-structure.md: what each clean table holds, column by column."""
+    def table(df: pd.DataFrame) -> list[str]:
+        out = ["| column | type | unit | missing % | min | max | description |", "|---|---|---|---|---|---|---|"]
+        for c in df.columns:
+            s = df[c]
+            kind = ("flag" if s.dtype == bool else "time" if pd.api.types.is_datetime64_any_dtype(s)
+                    else "number" if pd.api.types.is_numeric_dtype(s) else "text")
+            if kind == "flag":
+                lo, hi = "", f"{int(s.sum())} true"
+            elif kind == "number":
+                lo, hi = f"{s.min():.4g}", f"{s.max():.4g}"
+            elif kind == "time":
+                lo, hi = str(s.min())[:16], str(s.max())[:16]
+            else:
+                lo, hi = "", f"{s.nunique()} distinct"
+            unit, d = DESCR.get(c, ("", ""))
+            out.append(f"| `{c}` | {kind} | {unit} | {100 * s.isna().mean():.1f} | {lo} | {hi} | {d} |")
+        return out
+
+    flags = ["unseen_day", "stuck_outdoor", "sunday", "fault_week", "after_change", "fit_ok"]
+    lines = ["# Shore: structure of the clean data", "",
+             "Generated by `work/shore-clean.py`. Raw structure: section 1 of `shore-profile.md`. "
+             "Changes from raw to clean: `shore-data-log.md`.", "",
+             "## Tables", "",
+             "| file | grain | rows | key | period (continuous time) |", "|---|---|---|---|---|",
+             f"| `shore-clean-15min.csv` | 15 min | {len(loop)} | `t` | {loop.t.min()} - {loop.t.max()} |",
+             f"| `shore-clean-hourly.csv` | 1 h, every hour | {len(h)} | `t` | {h.t.min()} - {h.t.max()} |",
+             f"| `shore-clean-batches.csv` | 1 row per batch | {len(batch)} | `batch` | "
+             f"{batch.cool_start_t.min()} - {batch.cool_end_t.max()} |", "",
+             "## How they fit together", "",
+             "```mermaid",
+             "flowchart LR",
+             "  R1[raw bms-cooling-loop 15 min] -->|t added, flags| C15[shore-clean-15min]",
+             "  C15 -->|mean of 4 readings per hour| CH[shore-clean-hourly<br/>one row per hour, key t]",
+             "  R2[raw bms-site hourly] -->|t added; stuck outdoor set missing| CH",
+             "  R3[raw filling hourly] -->|t added| CH",
+             "  R4[raw batch-log] -->|continuous times, run_min| CB[shore-clean-batches]",
+             "  CB -->|litres spread over running minutes| CH",
+             "  CH --> F{{flags: fit_ok, after_change,<br/>stuck_outdoor, fault_week, sunday, unseen_day}}",
+             "```", "",
+             "Use `fit_ok` to choose training hours, `after_change` to split before/after 20 Jul, and `t` for every "
+             "join. The plant clock (`plant_time`) is for reports only.", "",
+             "## Flags in the hourly table", "",
+             "| flag | hours true | share % |", "|---|---|---|"]
+    lines += [f"| `{f}` | {int(h[f].sum())} | {100 * h[f].mean():.1f} |" for f in flags]
+    lines += ["", "## `shore-clean-hourly.csv`", ""] + table(h)
+    lines += ["", "## `shore-clean-15min.csv`", ""] + table(loop)
+    lines += ["", "## `shore-clean-batches.csv`", ""] + table(batch) + [""]
+    (WORK / "shore-clean-structure.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     loop = clean_loop()
     site = clean_hourly_source("bms-site-hourly.csv")
@@ -223,8 +321,9 @@ def main() -> None:
     # write outputs
     loop.to_csv(WORK / "shore-clean-15min.csv", index=False, float_format="%.4g")
     h.to_csv(WORK / "shore-clean-hourly.csv", index=False, float_format="%.6g")
-    batch.drop(columns=["cool_start", "cool_end", "cooler_stopped_from", "cooler_restarted"]).assign(
-        cool_start=batch.cool_start, cool_end=batch.cool_end).to_csv(WORK / "shore-clean-batches.csv", index=False)
+    batch = batch[BATCH_COLS]
+    batch.to_csv(WORK / "shore-clean-batches.csv", index=False)
+    write_structure(loop, h, batch)
 
     lg = pd.DataFrame(LOG)
     lines = ["# Shore: data log", "",
@@ -253,9 +352,10 @@ def main() -> None:
               "## Output files", "",
               f"- `work/shore-clean-15min.csv`: {len(loop)} rows",
               f"- `work/shore-clean-hourly.csv`: {len(h)} rows (one per continuous hour, incl. the empty unseen day)",
-              f"- `work/shore-clean-batches.csv`: {len(batch)} rows", ""]
+              f"- `work/shore-clean-batches.csv`: {len(batch)} rows",
+              "- Column-by-column description: `work/shore-clean-structure.md`", ""]
     (WORK / "shore-data-log.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("wrote work/shore-clean-15min.csv, shore-clean-hourly.csv, shore-clean-batches.csv, shore-data-log.md")
+    print("wrote work/shore-clean-15min.csv, -hourly.csv, -batches.csv, shore-clean-structure.md, shore-data-log.md")
 
 
 if __name__ == "__main__":

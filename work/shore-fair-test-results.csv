@@ -1,0 +1,7 @@
+inputs,split,train,test,n_train,n_test,rmse_kw,bias_pct,cv_rmse_pct,rmse_hourly_kw,r2,mean_kw,glycol_coef
+as given,random 80/20 (pilot),random 80 % of 1 Dec-30 Apr,random 20 % of 1 Dec-30 Apr,11575,2894,12.3162,-0.0401,18.9623,12.3441,0.9337,64.9510,24.5963
+as given,by date,1 Dec 2025-30 Apr 2026,1 May-20 Jul 05:45 (stuck sensor hours out),14469,5740,14.5796,4.3931,16.4673,13.6331,0.9460,88.5366,24.6240
+hour-ahead,random 80/20 (pilot),random 80 % of 1 Dec-30 Apr,random 20 % of 1 Dec-30 Apr,11568,2893,33.7264,-0.2675,51.9876,32.8494,0.4960,64.8740,8.4227
+hour-ahead,by date,1 Dec 2025-30 Apr 2026,1 May-20 Jul 05:45 (stuck sensor hours out),14461,5736,44.6594,9.9726,50.4230,39.4707,0.4930,88.5695,8.8987
+day-ahead,random 80/20 (pilot),random 80 % of 1 Dec-30 Apr,random 20 % of 1 Dec-30 Apr,11575,2894,36.3418,-0.9897,55.9526,35.6996,0.4224,64.9510,
+day-ahead,by date,1 Dec 2025-30 Apr 2026,1 May-20 Jul 05:45 (stuck sensor hours out),14469,5740,46.9751,17.1205,53.0573,42.0765,0.4389,88.5366,

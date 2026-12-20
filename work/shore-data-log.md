@@ -42,4 +42,5 @@ Use: a check only. If a later result changes when the rebuilt values replace the
 - `work/shore-clean-15min.csv`: 34921 rows
 - `work/shore-clean-hourly.csv`: 8760 rows (one per continuous hour, incl. the empty unseen day)
 - `work/shore-clean-batches.csv`: 1623 rows
+- Column-by-column description: `work/shore-clean-structure.md`
 

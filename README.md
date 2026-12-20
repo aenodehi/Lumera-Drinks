@@ -1,6 +1,6 @@
 # Lumera Drinks — Applied Scientist take-home
 
-**Where I stopped:** Shore, step 3 of 5 (repo set-up, data profile and cleaning done; pilot reproduction and fair test next).
+**Where I stopped:** end of Shore (depth 1 of 4): data profiled and cleaned, pilot reproduced and fairly tested. Independent review and Shallows next.
 
 | Folder / file | What is in it |
 |---|---|
