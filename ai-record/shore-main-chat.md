@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tool | Claude (claude.ai, Claude Opus 5.5), with a shell, the private GitHub repo, a Whiteboard and a Claude Doc |
-| Person | Ali (candidate) |
+| Person | Farhad (candidate) |
 | Date | Sunday 20 Dec 2026 |
 | Chat | "Chiller cooling energy analysis", https://claude.ai/chat/9d8ac1d9-ce64-3aa0-947c-3fad8038067e (55 turns) |
 | Stage covered | Shore, from first read of the brief to merge (pull request #1) |
