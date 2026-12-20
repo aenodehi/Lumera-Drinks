@@ -1,12 +1,12 @@
 # Shore: summary
 
-**Stage:** Shore (depth 1 of 4): clean the data and test the pilot model fairly. **Status:** done; independently reviewed; 23 tests pass.
+**Stage:** Shore (depth 1 of 4): clean the data and test the pilot model fairly. **Status:** done; independently reviewed; 24 tests pass.
 **Rerun everything:** `make all` from the repo root. Every number below comes from a generated file, linked beside it. `tests/test_summary.py` checks that each one still matches its source.
 
 ## Headline results
 
 1. **The pilot's 30.4 % saving is mostly an artefact.** The setpoint change raised the glycol return, which is one of the model's inputs. With a coefficient of +24.6 kW per °C, the model "expects" more power after 20 Jul even at the same load. Taking that shift out drops the saving to **9.7 %**, and that remainder is still confounded by the product mix. → [`shore-fair-test.md`](shore-fair-test.md) §6
-2. **The pilot's accuracy does not hold up on a fair test.** Its reported RMSE of 12.3 kW used a random split and the glycol return 15 minutes in the future. Tested on unseen weeks with inputs known before each hour, the error is **44.7 kW** (CV(RMSE) 50.4 %, above the 30 % limit the report quotes). That is only a little better than the naive "same as last hour" forecast (47.1 kW). → [`shore-fair-test.md`](shore-fair-test.md) §4–5
+2. **The pilot's accuracy does not hold up on a fair test.** Its reported RMSE of 12.3 kW used a random split and the glycol return 15 minutes in the future. Tested on unseen weeks with inputs known before each hour, the error is **44.7 kW** (CV(RMSE) 50.4 %, above the 30 % limit the report quotes). That is only a little better than the naive "same as last hour" forecast (47.1 kW). A rolling-origin test over the five months before the change tells the same story: the fair error is 49-57 % of the average reading in every month. → [`shore-fair-test.md`](shore-fair-test.md) §4–5, §7
 3. **A first like-for-like look cannot tell the change from no change.** On production days with similar production heat, M4 changed **−2.4 %** (95 % range −8.5 to +3.3 %). A regression gives −1.6 % (−6.3 to +3.1 %). The datasheet expects about 3 % from a +1 °C setpoint. → [`shore-profile.md`](shore-profile.md) T4, K3
 4. **Physics and data agree on what drives the chillers.** Physics-estimated production heat explains M4 far better than litres do (r = 0.91 vs 0.82, daily). The data says a glass/can litre costs 3.4 ± 2.1 times the chiller electricity of a PET litre; physics says 4.0 times. → [`shore-profile.md`](shore-profile.md) T1
 5. **Glycol return is an effect of the load, not a cause of M4.** Adding it to a model takes credit for the load: the heat coefficient falls from 0.277 to 0.196. → [`shore-profile.md`](shore-profile.md) T2
@@ -41,7 +41,7 @@ All assumptions (A1–A15) are in [`assumptions.md`](assumptions.md).
 |---|---|---|
 | [`tests/test_raw_data.py`](../tests/test_raw_data.py) | Facts about the raw files the cleaning relies on | 7 |
 | [`tests/test_clean.py`](../tests/test_clean.py) | One test per cleaning change: no lost rows or energy, DST days, flags, litres add up | 10 |
-| [`tests/test_fair_test.py`](../tests/test_fair_test.py) | Pilot reproduced; no future inputs; test after training and before 20 Jul; `data/` untouched | 5 |
+| [`tests/test_fair_test.py`](../tests/test_fair_test.py) | Pilot reproduced; no future inputs; test after training and before 20 Jul (single window and rolling folds); `data/` untouched | 6 |
 | [`tests/test_summary.py`](../tests/test_summary.py) | Every number in this summary matches its source file | 1 |
 
 ## Review

@@ -132,6 +132,35 @@ def run(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return pd.DataFrame(rows), pd.DataFrame(monthly)
 
 
+FOLDS = [("Feb", "2026-02-01", "2026-03-01"), ("Mar", "2026-03-01", "2026-04-01"),
+         ("Apr", "2026-04-01", "2026-05-01"), ("May", "2026-05-01", "2026-06-01"),
+         ("Jun-20 Jul", "2026-06-01", "2026-07-20 06:00")]   # June and the few unstuck July hours together
+
+
+def rolling_origin(df: pd.DataFrame) -> pd.DataFrame:
+    """Rolling-origin test before the change: for each month, train on every earlier month from 1 Dec, test on that
+    month. Stuck outdoor-sensor hours are left out of every test month."""
+    rows = []
+    for label, a, b in FOLDS:
+        tr_mask = (df.plant_time >= TRAIN[0]) & (df.plant_time < a)
+        te_mask = (df.plant_time >= a) & (df.plant_time < b) & ~df.stuck_outdoor
+        for name in ["as given", "hour-ahead"]:
+            cols = INPUTS[name]
+            d = df.dropna(subset=cols + ["chillers_kw"])
+            tr, te = d[tr_mask.loc[d.index]], d[te_mask.loc[d.index]]
+            m = LinearRegression().fit(tr[cols], tr.chillers_kw)
+            rows.append({"test month": label, "inputs": name, "train": f"1 Dec-{pd.Timestamp(a) - pd.Timedelta('1D'):%d %b}",
+                         "n_train": len(tr), "n_test": len(te), **metrics(te.chillers_kw, m.predict(te[cols]), te.hour),
+                         "test_first": te.plant_time.min(), "test_last": te.plant_time.max(),
+                         "train_last": tr.plant_time.max()})
+        d = df.dropna(subset=["m4_prev_kw", "chillers_kw"])
+        te = d[te_mask.loc[d.index]]
+        rows.append({"test month": label, "inputs": "persistence (no model)", "train": "none", "n_train": 0,
+                     "n_test": len(te), **metrics(te.chillers_kw, te.m4_prev_kw.to_numpy(), te.hour),
+                     "test_first": te.plant_time.min(), "test_last": te.plant_time.max(), "train_last": pd.NaT})
+    return pd.DataFrame(rows)
+
+
 def setpoint_diagnostic(df: pd.DataFrame) -> dict:
     """The pilot's saving check, redone with the glycol return taken back down by the setpoint change.
     Diagnostic only: shows how much of the 30 % comes from the glycol input moving with the setpoint."""
@@ -184,6 +213,8 @@ def main() -> None:
     df = build_frame()
     res, monthly = run(df)
     sd = setpoint_diagnostic(df)
+    ro = rolling_origin(df)
+    ro.to_csv(WORK / "shore-fair-test-rolling.csv", index=False, float_format="%.4f")
     res.to_csv(WORK / "shore-fair-test-results.csv", index=False, float_format="%.4f")
 
     def pick(inputs, split):
@@ -301,7 +332,29 @@ def main() -> None:
             "setpoint raising the model's input, not from the meter. The rest is still not a clean saving: the August "
             "mix had far less glass and can (profile K2), and this winter-trained model has never seen August. "
             "This is a diagnostic of the pilot's number, not our answer: Deep water measures the saving properly.", "",
-            "## 7. Assumptions added", "",
+            "## 7. Rolling-origin test: more than one test window", "",
+            "One test window is thin evidence. Here each month before the change is tested in turn, with the model "
+            "trained on every earlier month from 1 Dec (an expanding window). The months after 20 Jul are left out on "
+            "purpose: there, a gap between model and meter mixes the model's error with the effect of the change.", "",
+            fmt_table(ro.assign(cv=ro.cv_rmse_pct).pivot_table(index="test month", columns="inputs", values="rmse_kw",
+                                                               sort=False).reset_index(),
+                      ["test month", "as given", "hour-ahead", "persistence (no model)"],
+                      {"as given": "{:.1f}", "hour-ahead": "{:.1f}", "persistence (no model)": "{:.1f}"}), "",
+            "RMSE in kW. Bias and CV(RMSE) of the fair (hour-ahead) model by month:", "",
+            fmt_table(ro[ro.inputs == "hour-ahead"],
+                      ["test month", "train", "n_train", "n_test", "mean_kw", "rmse_kw", "bias_pct", "cv_rmse_pct"],
+                      {"n_train": "{:,}", "n_test": "{:,}", "mean_kw": "{:.1f}", "rmse_kw": "{:.1f}",
+                       "bias_pct": "{:+.1f}", "cv_rmse_pct": "{:.1f}"}), "",
+            (lambda h, p: f"- The fair model's CV(RMSE) is above 30 % in {int((h.cv_rmse_pct > 30).sum())} of "
+             f"{len(h)} months (range {h.cv_rmse_pct.min():.0f}-{h.cv_rmse_pct.max():.0f} %). It beats the naive "
+             f"forecast in {int((h.rmse_kw.values < p.rmse_kw.values).sum())} of {len(h)} months, never by much "
+             f"(at most {(p.rmse_kw.values - h.rmse_kw.values).max():.1f} kW).")(
+                ro[ro.inputs == "hour-ahead"].reset_index(drop=True),
+                ro[ro.inputs == "persistence (no model)"].reset_index(drop=True)),
+            "- The single by-date window (sections 3-5) is not an unlucky choice: every month tells the same story. "
+            "With fair inputs this model form cannot predict the chiller meter well; Shallows replaces it with a "
+            "physics model.", "",
+            "## 8. Assumptions added", "",
             "- **A13**: the hourly litres packed equal the plan known before the hour. Using the previous hour's actual "
             "litres instead gives a similar error (section 5), so this assumption does not flatter the result much.",
             "- **A15**: at equal load, the glycol return moves with the supply setpoint (section 6).",

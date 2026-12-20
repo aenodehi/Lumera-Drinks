@@ -126,7 +126,32 @@ The supply moved +1.03 °C; the idle ΔT moved only +0.12 K (warmer weather adds
 
 About 21 of the 30 percentage points come from the setpoint raising the model's input, not from the meter. The rest is still not a clean saving: the August mix had far less glass and can (profile K2), and this winter-trained model has never seen August. This is a diagnostic of the pilot's number, not our answer: Deep water measures the saving properly.
 
-## 7. Assumptions added
+## 7. Rolling-origin test: more than one test window
+
+One test window is thin evidence. Here each month before the change is tested in turn, with the model trained on every earlier month from 1 Dec (an expanding window). The months after 20 Jul are left out on purpose: there, a gap between model and meter mixes the model's error with the effect of the change.
+
+| test month | as given | hour-ahead | persistence (no model) |
+|---|---|---|---|
+| Feb | 9.4 | 35.7 | 39.0 |
+| Mar | 13.1 | 36.9 | 38.3 |
+| Apr | 14.2 | 39.8 | 37.1 |
+| May | 13.5 | 42.0 | 44.0 |
+| Jun-20 Jul | 17.2 | 46.7 | 50.3 |
+
+RMSE in kW. Bias and CV(RMSE) of the fair (hour-ahead) model by month:
+
+| test month | train | n_train | n_test | mean_kw | rmse_kw | bias_pct | cv_rmse_pct |
+|---|---|---|---|---|---|---|---|
+| Feb | 1 Dec-31 Jan | 5,948 | 2,661 | 67.9 | 35.7 | -1.0 | 52.6 |
+| Mar | 1 Dec-28 Feb | 8,609 | 2,972 | 66.8 | 36.9 | +9.0 | 55.3 |
+| Apr | 1 Dec-31 Mar | 11,581 | 2,880 | 69.5 | 39.8 | +22.2 | 57.3 |
+| May | 1 Dec-30 Apr | 14,461 | 2,976 | 82.0 | 42.0 | +12.6 | 51.2 |
+| Jun-20 Jul | 1 Dec-31 May | 17,437 | 2,760 | 95.6 | 46.7 | -1.4 | 48.9 |
+
+- The fair model's CV(RMSE) is above 30 % in 5 of 5 months (range 49-57 %). It beats the naive forecast in 4 of 5 months, never by much (at most 3.6 kW).
+- The single by-date window (sections 3-5) is not an unlucky choice: every month tells the same story. With fair inputs this model form cannot predict the chiller meter well; Shallows replaces it with a physics model.
+
+## 8. Assumptions added
 
 - **A13**: the hourly litres packed equal the plan known before the hour. Using the previous hour's actual litres instead gives a similar error (section 5), so this assumption does not flatter the result much.
 - **A15**: at equal load, the glycol return moves with the supply setpoint (section 6).

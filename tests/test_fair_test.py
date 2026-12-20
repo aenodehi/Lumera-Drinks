@@ -46,3 +46,14 @@ def test_test_period_after_training_and_before_change(res):
 def test_data_folder_untouched():
     data = Path(__file__).resolve().parents[1] / "data"
     assert not list(data.rglob("__pycache__")), "a script wrote into data/"
+
+
+def test_rolling_origin_folds_honest():
+    p = WORK / "shore-fair-test-rolling.csv"
+    if not p.exists():
+        pytest.skip("run `make shore-fair-test` first")
+    ro = pd.read_csv(p, parse_dates=["test_first", "test_last", "train_last"])
+    fit = ro[ro.n_train > 0]
+    assert (fit.train_last < fit.test_first).all()
+    assert (ro.test_last < pd.Timestamp("2026-07-20 06:00")).all()
+    assert ro["test month"].nunique() == 5

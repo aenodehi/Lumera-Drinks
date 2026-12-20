@@ -11,7 +11,7 @@ QUOTES = [
     ("-6.3 to +3.1 %", "shore-profile.md"), ("0.91", "shore-profile.md"), ("0.82", "shore-profile.md"),
     ("3.4 ± 2.1", "shore-profile.md"), ("4.0 times", "shore-profile.md"), ("0.277 to 0.196", "shore-profile.md"),
     ("491 hours", "shore-profile.md"), ("62.7", "shore-profile.md"), ("33.5", "shore-profile.md"),
-    ("1902 hours", "shore-profile.md"),
+    ("1902 hours", "shore-profile.md"), ("49-57 %", "shore-fair-test.md"),
 ]
 
 
