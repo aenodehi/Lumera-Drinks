@@ -65,7 +65,7 @@ Also noted for later: the energy engineer's meter EM-01 includes the pumps (44 k
 
 ## What was done with it
 
-The owner approved all 11 fixes. Each is listed with what changed in the commit "Shore: apply the 11 independent-review fixes" on the `shore` branch:
+The owner approved all 11 fixes. Each is listed with what changed, in commit `0e20362` on the `shore` branch. After the fixes: `make all` passes 22 tests.
 
 | # | Fix |
 |---|---|
