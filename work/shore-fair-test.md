@@ -60,8 +60,11 @@ Same model form as the pilot throughout (linear regression on 15-min readings), 
 | as given | by date | 1 Dec 2025-30 Apr 2026 | 1 May-20 Jul 05:45 (stuck sensor hours out) | 14,469 | 5,740 | 14.6 | +4.4 | 16.5 | 13.6 | 0.946 | 24.62 |
 | hour-ahead | random 80/20 (pilot) | random 80 % of 1 Dec-30 Apr | random 20 % of 1 Dec-30 Apr | 11,568 | 2,893 | 33.7 | -0.3 | 52.0 | 32.8 | 0.496 | 8.42 |
 | hour-ahead | by date | 1 Dec 2025-30 Apr 2026 | 1 May-20 Jul 05:45 (stuck sensor hours out) | 14,461 | 5,736 | 44.7 | +10.0 | 50.4 | 39.5 | 0.493 | 8.90 |
+| hour-ahead, previous-hour litres | random 80/20 (pilot) | random 80 % of 1 Dec-30 Apr | random 20 % of 1 Dec-30 Apr | 11,568 | 2,893 | 32.6 | -0.6 | 50.3 | 31.8 | 0.528 | 7.46 |
+| hour-ahead, previous-hour litres | by date | 1 Dec 2025-30 Apr 2026 | 1 May-20 Jul 05:45 (stuck sensor hours out) | 14,461 | 5,736 | 42.4 | +6.6 | 47.8 | 36.9 | 0.544 | 7.97 |
 | day-ahead | random 80/20 (pilot) | random 80 % of 1 Dec-30 Apr | random 20 % of 1 Dec-30 Apr | 11,575 | 2,894 | 36.3 | -1.0 | 56.0 | 35.7 | 0.422 | – |
 | day-ahead | by date | 1 Dec 2025-30 Apr 2026 | 1 May-20 Jul 05:45 (stuck sensor hours out) | 14,469 | 5,740 | 47.0 | +17.1 | 53.1 | 42.1 | 0.439 | – |
+| persistence (no model) | by date | none | 1 May-20 Jul 05:45 (stuck sensor hours out) | 0 | 5,740 | 47.1 | +0.0 | 53.2 | 42.3 | 0.435 | – |
 
 RMSE in kW on 15-min readings; `rmse_hourly_kw` on hourly means. Bias = mean(prediction − meter) ÷ mean(meter). Glycol coefficient in kW per °C of return temperature.
 
@@ -75,6 +78,9 @@ By-date test, month by month:
 | hour-ahead | 2026-05 | 2976 | 82.0 | 42.0 | +12.6 |
 | hour-ahead | 2026-06 | 2700 | 97.0 | 47.4 | +6.6 |
 | hour-ahead | 2026-07 | 60 | 34.5 | 46.1 | +128.4 |
+| hour-ahead, previous-hour litres | 2026-05 | 2976 | 82.0 | 39.2 | +9.7 |
+| hour-ahead, previous-hour litres | 2026-06 | 2700 | 97.0 | 45.6 | +2.9 |
+| hour-ahead, previous-hour litres | 2026-07 | 60 | 34.5 | 40.7 | +113.7 |
 | day-ahead | 2026-05 | 2976 | 82.0 | 44.1 | +18.2 |
 | day-ahead | 2026-06 | 2700 | 97.0 | 49.5 | +14.8 |
 | day-ahead | 2026-07 | 64 | 34.9 | 63.2 | +173.1 |
@@ -85,8 +91,10 @@ July holds only 19 Jul 13:00-20 Jul 05:45 (the rest of July is in the stuck-sens
 
 - **Split alone** (inputs as given): RMSE 12.3 → 14.6 kW, bias -0.0 → +4.4 %. A small change, because the future glycol return carries the answer: it rises with the load in any month, so the model looks good even on weeks it has not seen.
 - **Fair inputs as well** (hour-ahead, by date): RMSE 44.7 kW (3.6 times the report's), bias +10.0 %, CV(RMSE) 50.4 %, above the 30 % limit the report itself quotes. Without the future return, the model must predict the load from the weather and total litres, and total litres are blind to the mix.
+- **A naive forecast** ("same as last hour", no model at all): RMSE 47.1 kW, bias +0.0 %. The fair version of the pilot's model beats it by only 2.5 kW: its inputs add little beyond what last hour already shows.
+- **Previous hour's actual litres** instead of the plan (truly known in time): RMSE 42.4 kW, bias +6.6 %, close to the planned-litres version (44.7 kW). Whether the plan is exact is not what limits this model.
 - **Day-ahead** (what Open sea needs): RMSE 47.0 kW, bias +17.1 %.
-- **The glycol coefficient** is 24.6 kW/°C as given and 8.9 kW/°C with the previous hour's return. It measures how much the return temperature tracks the load, not what a warmer glycol does to the chillers. The datasheet says warmer glycol *lowers* chiller power (about 3 % per °C); a positive coefficient here cannot be read as a setpoint effect.
+- **The glycol coefficient** is 24.6 kW/°C as given and 8.9 kW/°C with the previous hour's return. It measures how much the return temperature tracks the load, not what a warmer glycol does to the chillers. The datasheet's sensitivity (about 3 % less power per °C) is for the *leaving* (supply) glycol, a setting; this coefficient is on the *return*, a symptom of the load. The two cannot be compared, and a positive return coefficient says nothing about the setpoint.
 
 ## 6. What this means for the saving claim
 
@@ -97,18 +105,30 @@ The setpoint change moved the model's own input. Two weeks either side of 20 Jul
 | glycol supply, °C | -1.92 | -0.81 | +1.11 |
 | glycol return, °C | -0.35 | 1.08 | +1.43 |
 | M4, kW | 75.8 | 96.3 | +20.5 |
+| plate-cooler heat, kWh per hour (physics) | 63.9 | 79.4 | +15.5 |
+| glass/can litres packed, thousand | 417 | 632 | +215 |
 
-With a coefficient of +24.6 kW per °C of return temperature, a return that is about 1 °C warmer makes the model expect about 25 kW more, every 15 minutes, even if the load is the same: it reads the warmer return as extra load. Whatever the meter does, that extra expectation is counted as "saving". (M4 itself rose after 20 Jul, but the weeks after were hot and the outdoor sensor was stuck in the weeks before, so that rise says nothing about the change on its own.)
+With a coefficient of +24.6 kW per °C of return temperature, a return that is about 1 °C warmer makes the model expect about 25 kW more, every 15 minutes, even if the load is the same: it reads the warmer return as extra load. Whatever the meter does, that extra expectation is counted as "saving". (M4 itself rose after 20 Jul: the weeks after carried more production load, as the table shows, and were hot, while the outdoor sensor was stuck in the weeks before. So that rise says nothing about the change on its own.)
 
 | saving check, 10 Aug-20 Sep | expected MWh | metered MWh | saving |
 |---|---|---|---|
 | pilot, as given | 105.3 | 73.3 | 30.4 % |
 | same model, return taken back down 1.0 °C | 81.1 | 73.3 | 9.7 % |
 
+Taking the return back down by exactly 1.0 °C rests on assumption **A15**: at the same load, the return temperature moves with the supply setpoint (return − supply unchanged). Evidence, with the plate cooler idle:
+
+| | training months (Dec-Apr) | saving check (10 Aug-20 Sep) |
+|---|---|---|
+| glycol supply, °C | -1.98 | -0.96 |
+| return − supply with the plate cooler idle, K | 0.68 (n = 2597 h) | 0.80 (n = 644 h) |
+
+The supply moved +1.03 °C; the idle ΔT moved only +0.12 K (warmer weather adds idle load in August). So the 1.0 °C shift is a fair first approximation, not an exact one.
+
 About 21 of the 30 percentage points come from the setpoint raising the model's input, not from the meter. The rest is still not a clean saving: the August mix had far less glass and can (profile K2), and this winter-trained model has never seen August. This is a diagnostic of the pilot's number, not our answer: Deep water measures the saving properly.
 
 ## 7. Assumptions added
 
-- **A13**: the hourly litres packed equal the plan known before the hour. In reality the plan differs a little from what is packed, so the fair errors above are slightly optimistic.
+- **A13**: the hourly litres packed equal the plan known before the hour. Using the previous hour's actual litres instead gives a similar error (section 5), so this assumption does not flatter the result much.
+- **A15**: at equal load, the glycol return moves with the supply setpoint (section 6).
 - **A14**: the day-ahead test uses the measured outdoor temperature as a perfect forecast. A real forecast adds error, so the day-ahead error is also slightly optimistic.
 

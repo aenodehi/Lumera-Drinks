@@ -60,14 +60,38 @@ Why it matters: any weather-normalised "before" period loses its last three summ
 
 | timestamp | coldfill_kl | pet_kl | heat_mwh | m4_mwh | outdoor_c | coldfill_share_pct |
 |---|---|---|---|---|---|---|
-| 2026-05 | 1333.3 | 830.0 | 99.9 | 61.0 | 19.1 | 61.6 |
-| 2026-06 | 1405.3 | 835.4 | 103.3 | 71.0 | 22.5 | 62.7 |
-| 2026-07 | 1233.3 | 1054.6 | 95.6 | 65.1 | 20.8 | 53.9 |
-| 2026-08 | 696.7 | 1385.4 | 65.5 | 53.2 | 22.9 | 33.5 |
-| 2026-09 | 1004.7 | 1494.6 | 87.8 | 57.8 | 17.6 | 40.2 |
-| 2026-10 | 875.3 | 1400.0 | 79.5 | 49.3 | 12.0 | 38.5 |
+| 2026-05 | 1333.3 | 830.0 | 96.5 | 61.0 | 19.1 | 61.6 |
+| 2026-06 | 1405.3 | 835.4 | 99.7 | 71.0 | 22.5 | 62.7 |
+| 2026-07 | 1233.3 | 1054.6 | 91.0 | 65.1 | 20.8 | 53.9 |
+| 2026-08 | 696.7 | 1385.4 | 64.1 | 53.2 | 22.9 | 33.5 |
+| 2026-09 | 1004.7 | 1494.6 | 85.1 | 57.8 | 17.6 | 40.2 |
+| 2026-10 | 875.3 | 1400.0 | 75.9 | 49.3 | 12.0 | 38.5 |
 
-`coldfill` = glass and can, cooled 32 → 2 °C and then again in the cold store 30 → 3 °C. PET is cooled only 32 → 18 °C. `heat_mwh` is the physics estimate of the cooling heat from production (plate cooler + cold store), from the batch log and the ratings sheet. July is partly August-like because the shift starts in late July. Outdoor °C for July includes the stuck 16.5 °C readings.
+`coldfill` = glass and can (cooled 32 → 2 °C); 330 ml glass and 330 ml can are then cooled again in the cold store, 30 → 3 °C. PET is cooled only 32 → 18 °C. `heat_mwh` is the physics estimate of the cooling heat from production (plate cooler + cold store), from the batch log and the ratings sheet. Outdoor °C for July includes the stuck 16.5 °C readings.
+
+Week by week, June to September:
+
+| index | coldfill_kl | pet_kl | heat_mwh | m4_mwh | coldfill_share_pct |
+|---|---|---|---|---|---|
+| week to 2026-06-07 | 324.0 | 100.0 | 21.2 | 14.9 | 76.4 |
+| week to 2026-06-14 | 314.7 | 230.0 | 23.1 | 16.0 | 57.8 |
+| week to 2026-06-21 | 319.3 | 170.0 | 22.7 | 17.0 | 65.3 |
+| week to 2026-06-28 | 319.3 | 200.0 | 22.8 | 17.5 | 61.5 |
+| week to 2026-07-05 | 337.3 | 360.0 | 24.9 | 15.3 | 48.4 |
+| week to 2026-07-12 | 110.7 | 390.0 | 11.8 | 11.4 | 22.1 |
+| week to 2026-07-19 | 306.7 | 150.0 | 22.1 | 14.3 | 67.2 |
+| week to 2026-07-26 | 308.0 | 140.0 | 20.6 | 16.1 | 68.8 |
+| week to 2026-08-02 | 324.0 | 150.0 | 22.2 | 15.9 | 68.4 |
+| week to 2026-08-09 | 327.3 | 210.0 | 24.0 | 14.3 | 60.9 |
+| week to 2026-08-16 | 184.0 | 360.0 | 15.7 | 11.6 | 33.8 |
+| week to 2026-08-23 | 110.0 | 409.2 | 13.5 | 12.1 | 21.2 |
+| week to 2026-08-30 | 50.0 | 330.4 | 8.6 | 11.0 | 13.1 |
+| week to 2026-09-06 | 140.0 | 370.4 | 13.6 | 12.4 | 27.4 |
+| week to 2026-09-13 | 150.0 | 383.8 | 15.9 | 12.5 | 28.1 |
+| week to 2026-09-20 | 280.0 | 356.2 | 23.4 | 13.7 | 44.0 |
+| week to 2026-09-27 | 260.0 | 270.0 | 20.4 | 13.4 | 49.1 |
+
+July's monthly share is pulled down by one PET-heavy week (to 12 Jul); the weeks around 20 Jul were glass/can-heavy. The move to PET starts in mid-August, and September swings from week to week. The week to 30 Aug lacks the withheld 27 Aug.
 
 Why it matters: the energy engineer's before/after (June–July vs August–September) assumes the same mix. It is not the same, so part of the drop is less cooling work, not better cooling.
 
@@ -82,7 +106,7 @@ Why it matters: the energy engineer's before/after (June–July vs August–Sept
 | Chiller input with colder glycol | 3 | % more electricity per °C colder leaving glycol | datasheet |
 | Chillers, least stable output (both on) | 40 | kW cooling | commissioning report |
 
-Why it matters: the product engineer used 2 × 135 = 270 kW as cooling, so his 8,100 L/h limit is too low. The datasheet also gives about 3 % less electricity per 1 °C warmer glycol, so +1 °C is worth about 3 %, not a third.
+Why it matters: the product engineer used 2 × 135 = 270 kW as cooling, so his 8,100 L/h limit is too low. The datasheet also gives about 3 % less electricity per 1 °C warmer leaving glycol, so the +1 °C setpoint alone is worth about 3 %, not a third. The bypass-valve repair on the same morning could add to that; the datasheet cannot say how much, so the data must (Deep water).
 
 ### K4. The cold store is above 4 °C for 1902 hours a year, mostly while glass and can are packed
 
@@ -92,6 +116,8 @@ Why it matters: the product engineer used 2 × 135 = 270 kW as cooling, so his 8
 | 06-22, no glass/can packed | 1508 | 3.4 | 11.7 | 4.4 |
 | Mon-Sat night (22-06) | 2448 | 3.2 | 2.0 | 4.4 |
 | Sunday (closed) | 1223 | 3.0 | 0.0 | 3.6 |
+
+The readings bunch at 4.4 °C: 713 hours at exactly 4.4 °C and 118 above it, all of those in Nov. That looks like a control limit or alarm band holding the air at 4.4 °C; worth asking Greta or Imre.
 
 Why it matters: Greta's limit is "4 °C or below, at all times". The data says this limit is broken in normal operation, so a plan that must keep it may be infeasible. This needs a decision before Open sea.
 
@@ -114,8 +140,8 @@ Daily values around the fault week: glycol supply rises to about 0 °C while the
 | 2026-11-06 00:00:00 | 1976.6 | -1.0 | 3232.7 | False |
 | 2026-11-07 00:00:00 | 1275.2 | -1.0 | 1056.4 | False |
 | 2026-11-08 00:00:00 | 642.2 | -1.0 | 0.0 | False |
-| 2026-11-09 00:00:00 | 1573.2 | -0.2 | 3129.6 | True |
-| 2026-11-10 00:00:00 | 1548.4 | 0.0 | 2809.3 | True |
+| 2026-11-09 00:00:00 | 1573.2 | -0.2 | 2218.4 | True |
+| 2026-11-10 00:00:00 | 1548.4 | 0.0 | 1898.1 | True |
 | 2026-11-11 00:00:00 | 1512.8 | 0.1 | 1993.4 | True |
 | 2026-11-12 00:00:00 | 1573.3 | -0.3 | 2086.7 | True |
 | 2026-11-13 00:00:00 | 1395.5 | -0.5 | 922.2 | True |
@@ -143,7 +169,7 @@ Step 1 lists what moves with the chiller meter M4. Step 2 draws what physics say
 | glass + can litres | 0.66 | 0.83 |
 | PET litres | 0.51 | 0.58 |
 | plate cooler heat (physics) | 0.87 | 0.86 |
-| cold store product heat (physics) | 0.66 | 0.83 |
+| cold store product heat (physics) | 0.61 | 0.79 |
 | total production heat (physics) | 0.92 | 0.91 |
 | glycol supply °C | 0.27 | 0.16 |
 | glycol return °C | 0.88 |  |
@@ -176,7 +202,7 @@ flowchart LR
 ```
 
 Reading the diagram:
-- **Glycol return temperature is an effect of the load, not a cause of M4.** Using it as an input (as the pilot does) lets the model "explain" M4 with a symptom of the same load. It also is only known after the hour, so it cannot be used for prediction.
+- **Glycol return temperature is an effect of the load, not a cause of M4.** Using it as an input (as the pilot does) lets the model "explain" M4 with a symptom of the same load. The pilot's value is also taken 15 minutes in the future; past values are known in time, but are still a symptom of the load.
 - **Season is a confounder for the 20 Jul change.** It moves the mix and the weather at the same time as the change. A before/after comparison that ignores it credits the change with what the season did.
 - **Litres alone are the wrong measure of work.** A litre of glass or can needs about four times the cooling of a litre of PET.
 
@@ -192,42 +218,50 @@ Reading the diagram:
 | pet_l | 0.0045 | 0.0012 |
 
 - Data: one glass/can litre costs 3.4 ± 2.1 times the M4 of a PET litre (± 2 s.e.).
-- Physics: 235 kJ/L for glass/can (plate + cold store) vs 56 kJ/L for PET = 4.2 times.
+- Physics: 222 kJ/L for glass/can (plate + cold store, averaged over the glass/can mix in this period) vs 56 kJ/L for PET = 4.0 times.
 - r(M4, litres packed) = 0.82 vs r(M4, physics heat) = 0.91, daily.
 
 **T2. Is glycol return a cause or an effect?** Hourly, before 20 Jul:
 
 | model | heat coef (kW per kWh) | outdoor coef (kW/°C) | glycol return coef (kW/°C) | R² | n hours |
 |---|---|---|---|---|---|
-| M4 ~ outdoor + heat | 0.273 | 1.258 |  | 0.914 | 5053 |
-| M4 ~ outdoor + heat + glycol return | 0.198 | 1.024 | 9.164 | 0.929 | 5053 |
+| M4 ~ outdoor + heat | 0.277 | 1.285 |  | 0.907 | 5053 |
+| M4 ~ outdoor + heat + glycol return | 0.196 | 1.027 | 9.808 | 0.924 | 5053 |
 
-- r(glycol return, production heat) = 0.89, hourly: the return temperature follows the load.
-- Adding glycol return moves the heat coefficient from 0.273 to 0.198: it takes credit for the load. Its coefficient describes the load, not an effect of the glycol temperature.
+- r(glycol return, production heat) = 0.88, hourly: the return temperature follows the load.
+- Adding glycol return moves the heat coefficient from 0.277 to 0.196: it takes credit for the load. Its coefficient describes the load, not an effect of the glycol temperature.
 
 **T3. Does packing glass and can warm the cold store?** Mon–Sat, 06–22, by product heat entering the store in that hour (kWh):
 
 | store_heat_kwh | hours | cold_store_mean_c | share_above_4c | outdoor_mean_c |
 |---|---|---|---|---|
-| 0 | 1508 | 3.4 | 11.7 | 13.2 |
-| 0-100 | 499 | 3.9 | 55.1 | 13.3 |
-| 100-200 | 2889 | 3.9 | 43.5 | 14.6 |
+| 0 | 1840 | 3.5 | 19.3 | 13.6 |
+| 0-100 | 435 | 3.9 | 53.6 | 13.2 |
+| 100-200 | 2621 | 3.9 | 42.8 | 14.5 |
 
-If outdoor temperature were the cause, the outdoor column would rise with the store temperature.
+If outdoor temperature were the cause, the outdoor column would rise with the store temperature. There is no dose-response above zero: hours with more product heat are not warmer than hours with a little. The clear step is between no glass/can and some.
+
+Same check inside one time window (Mon–Sat 12:00–16:00), so the time of day cannot explain it:
+
+| index | hours | cold_store_mean_c | share_above_4c | outdoor_mean_c |
+|---|---|---|---|---|
+| glass/can packed | 781 | 4.0 | 53.3 | 17.0 |
+| none packed | 447 | 3.5 | 20.6 | 16.0 |
 
 **T4. The 20 Jul change: naive vs like-for-like.** Production days Mon–Sat, 1 Jun–19 Jul vs 21 Jul–31 Aug:
 
-- Naive: M4 fell 9.8 % per day. Over the same windows the physics heat from production fell 17.1 %.
-- Like-for-like (same production-heat quarter, weighted by days): M4 changed -3.5 %.
+- Naive: M4 fell 9.8 % per day. Over the same windows the physics heat from production fell 16.9 %.
+- Like-for-like (same production-heat quarter, weighted by days): M4 changed -2.4 %; 95 % range -8.5 to +3.3 % (2,000 bootstrap resamples of days).
+- Regression, daily M4 on production heat plus an after-20-Jul term (n = 77): -1.6 %, 95 % range -6.3 to +3.1 %.
 
 | heat_bin | days before | days after | m4_kwh before | m4_kwh after | M4 change % | outdoor_c before | outdoor_c after |
 |---|---|---|---|---|---|---|---|
 | Q1 low | 8 | 12 | 1630.1 | 1506.7 | -7.6 | 24.5 | 23.5 |
-| Q2 | 11 | 8 | 2186.4 | 2235.4 | 2.2 | 22.1 | 24.9 |
-| Q3 | 12 | 7 | 2733.2 | 2417.9 | -11.5 | 22.7 | 23.9 |
-| Q4 high | 11 | 8 | 2771.0 | 2818.1 | 1.7 | 23.3 | 25.1 |
+| Q2 | 10 | 9 | 2178.3 | 2247.8 | 3.2 | 22.1 | 24.1 |
+| Q3 | 12 | 7 | 2708.5 | 2466.1 | -9.0 | 22.9 | 25.4 |
+| Q4 high | 12 | 7 | 2753.7 | 2837.3 | 3.0 | 23.0 | 24.7 |
 
-Outdoor °C before is missing on days in the stuck window. This is a first look, not the answer: Deep water will model weather and load together and give a range.
+**Both ranges include zero: with production heat alone, this first look cannot tell the change from no change.** The quarters disagree in sign, and Q1 is unbalanced (mean heat 1474 kWh/day before vs 966 after). Outdoor °C before is missing on days in the stuck window. This is a first look, not the answer: Deep water will model weather and load together.
 
 ### Step 4. What this means for the next stages
 

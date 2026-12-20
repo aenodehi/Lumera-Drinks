@@ -32,3 +32,17 @@ def test_fair_inputs_have_no_future_glycol():
 def test_fair_error_larger_than_report(res):
     fair = res[(res.inputs == "hour-ahead") & (res.split == "by date")].iloc[0]
     assert fair.rmse_kw > 12.3
+
+
+def test_test_period_after_training_and_before_change(res):
+    d = res[res.split == "by date"].copy()
+    for c in ["train_last", "test_first", "test_last"]:
+        d[c] = pd.to_datetime(d[c])
+    fit = d[d.n_train > 0]
+    assert (fit.train_last < fit.test_first).all()
+    assert (d.test_last < pd.Timestamp("2026-07-20 06:00")).all()
+
+
+def test_data_folder_untouched():
+    data = Path(__file__).resolve().parents[1] / "data"
+    assert not list(data.rglob("__pycache__")), "a script wrote into data/"

@@ -327,8 +327,9 @@ def prepare(loop, site, fill, batch) -> tuple[pd.DataFrame, pd.DataFrame]:
         kwh = r.litres * CP_DRINK * dT / 3600
         plate = plate.add(pd.Series(kwh / len(mins), index=mins).resample("1h").sum(), fill_value=0)
     h["plate_heat_kwh"] = plate.reindex(h.index).fillna(0)
-    # cold store: glass and can come in at ~30 °C and are cooled to ~3 °C (heat booked in the hour packed)
-    h["store_heat_kwh"] = (h.glass_330ml_l * CP_GLASS + (h.can_330ml_l + h.can_500ml_l) * CP_CAN) \
+    # cold store: 330 ml glass and 330 ml can only (ratings sheet: "Cold store holds"); in at ~30 °C, cooled to
+    # ~3 °C; heat booked in the hour packed (A6). 500 ml can is cooled to 2 °C on the plate but not stored cold.
+    h["store_heat_kwh"] = (h.glass_330ml_l * CP_GLASS + h.can_330ml_l * CP_CAN) \
         * (T_STORE_IN - T_STORE) / 3600
     h["heat_kwh"] = h.plate_heat_kwh + h.store_heat_kwh
     h["glycol_dt_k"] = h.glycol_return_c - h.glycol_supply_c
@@ -426,12 +427,21 @@ def findings_section(loop, site, fill, batch, h, d) -> list[str]:
         outdoor_c=("outdoor_raw_c", "mean"))
     mm["coldfill_share_pct"] = 100 * mm.coldfill_kl / (mm.coldfill_kl + mm.pet_kl)
     mm = mm.loc["2026-05":"2026-10"]
+    wk = hm.loc["2026-06-01":"2026-09-27"]
+    wk = wk.groupby(wk.index.to_period("W-SUN")).agg(
+        coldfill_kl=("coldfill_l", lambda v: v.sum() / 1000), pet_kl=("pet_l", lambda v: v.sum() / 1000),
+        heat_mwh=("heat_kwh", lambda v: v.sum() / 1000), m4_mwh=("m4_kw", lambda v: v.sum() / 1000))
+    wk["coldfill_share_pct"] = 100 * wk.coldfill_kl / (wk.coldfill_kl + wk.pet_kl)
+    wk.index = [f"week to {p.end_time.date()}" for p in wk.index]
     rep += ["### K2. The product mix changed in August, not September",
             "", md_table(mm, index=True, floatfmt="{:.1f}"), "",
-            "`coldfill` = glass and can, cooled 32 → 2 °C and then again in the cold store 30 → 3 °C. "
-            "PET is cooled only 32 → 18 °C. `heat_mwh` is the physics estimate of the cooling heat from production "
-            "(plate cooler + cold store), from the batch log and the ratings sheet. July is partly August-like "
-            "because the shift starts in late July. Outdoor °C for July includes the stuck 16.5 °C readings.", "",
+            "`coldfill` = glass and can (cooled 32 → 2 °C); 330 ml glass and 330 ml can are then cooled again in the "
+            "cold store, 30 → 3 °C. PET is cooled only 32 → 18 °C. `heat_mwh` is the physics estimate of the cooling heat "
+            "from production (plate cooler + cold store), from the batch log and the ratings sheet. Outdoor °C for July "
+            "includes the stuck 16.5 °C readings.", "",
+            "Week by week, June to September:", "", md_table(wk, index=True, floatfmt="{:.1f}"), "",
+            "July's monthly share is pulled down by one PET-heavy week (to 12 Jul); the weeks around 20 Jul were "
+            "glass/can-heavy. The move to PET starts in mid-August, and September swings from week to week. The week to 30 Aug lacks the withheld 27 Aug.", "",
             "Why it matters: the energy engineer's before/after (June–July vs August–September) assumes the same mix. "
             "It is not the same, so part of the drop is less cooling work, not better cooling.", ""]
 
@@ -443,8 +453,9 @@ def findings_section(loop, site, fill, batch, h, d) -> list[str]:
     rep += ["### K3. 135 kW is each chiller's electrical input; cooling capacity is 340 kW each",
             "", md_table(rat[rat.Item.isin(keep)]), "",
             "Why it matters: the product engineer used 2 × 135 = 270 kW as cooling, so his 8,100 L/h limit is too low. "
-            "The datasheet also gives about 3 % less electricity per 1 °C warmer glycol, so +1 °C is worth about 3 %, "
-            "not a third.", ""]
+            "The datasheet also gives about 3 % less electricity per 1 °C warmer leaving glycol, so the +1 °C setpoint "
+            "alone is worth about 3 %, not a third. The bypass-valve repair on the same morning could add to that; the "
+            "datasheet cannot say how much, so the data must (Deep water).", ""]
 
     # K4 cold store
     cs = h[["cold_store_c", "coldfill_l", "sunday", "fault_week"]].dropna(subset=["cold_store_c"])
@@ -459,6 +470,10 @@ def findings_section(loop, site, fill, batch, h, d) -> list[str]:
     rep += [f"### K4. The cold store is above 4 °C for {int((site.cold_store_c > 4).sum())} hours a year, "
             "mostly while glass and can are packed", "",
             md_table(t, index=True, floatfmt="{:.1f}"), "",
+            f"The readings bunch at 4.4 °C: {int((site.cold_store_c == 4.4).sum())} hours at exactly 4.4 °C and "
+            f"{int((site.cold_store_c > 4.4).sum())} above it, all of those in "
+            f"{', '.join(sorted(site.loc[site.cold_store_c > 4.4, 'timestamp'].dt.strftime('%b').unique()))}. "
+            "That looks like a control limit or alarm band holding the air at 4.4 °C; worth asking Greta or Imre.", "",
             "Why it matters: Greta's limit is \"4 °C or below, at all times\". The data says this limit is broken in normal "
             "operation, so a plan that must keep it may be infeasible. This needs a decision before Open sea.", ""]
 
@@ -521,8 +536,8 @@ def causality_section(h, d) -> list[str]:
             "```", "",
             "Reading the diagram:",
             "- **Glycol return temperature is an effect of the load, not a cause of M4.** Using it as an input "
-            "(as the pilot does) lets the model \"explain\" M4 with a symptom of the same load. It also is only known "
-            "after the hour, so it cannot be used for prediction.",
+            "(as the pilot does) lets the model \"explain\" M4 with a symptom of the same load. The pilot's value is also "
+            "taken 15 minutes in the future; past values are known in time, but are still a symptom of the load.",
             "- **Season is a confounder for the 20 Jul change.** It moves the mix and the weather at the same time as "
             "the change. A before/after comparison that ignores it credits the change with what the season did.",
             "- **Litres alone are the wrong measure of work.** A litre of glass or can needs about four times the cooling "
@@ -536,14 +551,16 @@ def causality_section(h, d) -> list[str]:
     ratio_data = b.coldfill_l / b.pet_l
     # delta-method standard error of the ratio (ignoring the covariance term: rough)
     ratio_se = abs(ratio_data) * np.sqrt((se.coldfill_l / b.coldfill_l) ** 2 + (se.pet_l / b.pet_l) ** 2)
-    per_l_cold = CP_DRINK * (T_IN - T_OUT_COLD) + 0.5 * (CP_GLASS + CP_CAN) * (T_STORE_IN - T_STORE)
+    # glass/can per litre: plate cooler + cold-store heat averaged over the glass/can litres (500 ml can has none)
+    per_l_cold = CP_DRINK * (T_IN - T_OUT_COLD) + pre.store_heat_kwh.sum() * 3600 / pre.coldfill_l.sum()
     per_l_pet = CP_DRINK * (T_IN - T_OUT_PET)
     t1 = pd.DataFrame({"term": b.index, "coefficient": b.values, "std error": se.values})
     rep += ["**T1. Does a glass/can litre cost more cooling than a PET litre, as physics says?** "
             f"Daily M4 on production days before 20 Jul (n = {n}, R² = {r2:.2f}):", "",
             md_table(t1, floatfmt="{:.4f}"), "",
             f"- Data: one glass/can litre costs {ratio_data:.1f} ± {2 * ratio_se:.1f} times the M4 of a PET litre (± 2 s.e.).",
-            f"- Physics: {per_l_cold:.0f} kJ/L for glass/can (plate + cold store) vs {per_l_pet:.0f} kJ/L for PET "
+            f"- Physics: {per_l_cold:.0f} kJ/L for glass/can (plate + cold store, averaged over the glass/can mix in "
+            f"this period) vs {per_l_pet:.0f} kJ/L for PET "
             f"= {per_l_cold / per_l_pet:.1f} times.",
             f"- r(M4, litres packed) = {dd.m4_kwh.corr(dd.litres_total):.2f} vs r(M4, physics heat) = "
             f"{dd.m4_kwh.corr(dd.heat_kwh):.2f}, daily.", ""]
@@ -573,7 +590,15 @@ def causality_section(h, d) -> list[str]:
                                               outdoor_mean_c=("outdoor_temp_c", "mean"))
     rep += ["**T3. Does packing glass and can warm the cold store?** Mon–Sat, 06–22, by product heat entering the "
             "store in that hour (kWh):", "", md_table(t3, index=True, floatfmt="{:.1f}"), "",
-            "If outdoor temperature were the cause, the outdoor column would rise with the store temperature.", ""]
+            "If outdoor temperature were the cause, the outdoor column would rise with the store temperature. There is no "
+            "dose-response above zero: hours with more product heat are not warmer than hours with a little. The clear "
+            "step is between no glass/can and some.", ""]
+    mid = h[(~h.fault_week) & (~h.sunday) & (h.index.hour >= 12) & (h.index.hour < 16)]
+    t3b = mid.groupby(np.where(mid.store_heat_kwh > 0, "glass/can packed", "none packed")).agg(
+        hours=("cold_store_c", "size"), cold_store_mean_c=("cold_store_c", "mean"),
+        share_above_4c=("cold_store_c", lambda v: 100 * (v > 4).mean()), outdoor_mean_c=("outdoor_temp_c", "mean"))
+    rep += ["Same check inside one time window (Mon–Sat 12:00–16:00), so the time of day cannot explain it:", "",
+            md_table(t3b, index=True, floatfmt="{:.1f}"), ""]
 
     # T4 20 Jul: naive vs like-for-like
     win_pre = d[(d.index >= "2026-06-01") & (d.index < CHANGE.normalize()) & d.production_day & ~d.sunday]
@@ -590,12 +615,40 @@ def causality_section(h, d) -> list[str]:
     like = float((t4["M4 change %"] * w).sum() / w.sum())
     t4 = t4[["days before", "days after", "m4_kwh before", "m4_kwh after", "M4 change %", "outdoor_c before", "outdoor_c after"]]
     heat_drop = 100 * (1 - win_post.heat_kwh.mean() / win_pre.heat_kwh.mean())
+    edges = pd.qcut(both.heat_kwh, 4, retbins=True)[1]
+
+    def like_for_like(df: pd.DataFrame) -> float:
+        b = pd.cut(df.heat_kwh, edges, include_lowest=True)
+        g = df.groupby([b, "when"], observed=True).m4_kwh.agg(["mean", "size"]).unstack("when")
+        g = g.dropna()
+        chg = 100 * (g[("mean", "after")] / g[("mean", "before")] - 1)
+        wt = g[[("size", "before"), ("size", "after")]].min(axis=1)
+        return float((chg * wt).sum() / wt.sum())
+
+    rng = np.random.default_rng(42)
+    boots = []
+    for _ in range(2000):
+        bb = pd.concat([win_pre.sample(len(win_pre), replace=True, random_state=rng).assign(when="before"),
+                        win_post.sample(len(win_post), replace=True, random_state=rng).assign(when="after")])
+        boots.append(like_for_like(bb))
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    bb, sb, _, nb = ols(both.m4_kwh, both[["heat_kwh"]].assign(after=(both.when == "after").astype(float)))
+    reg_pct = 100 * bb.after / win_pre.m4_kwh.mean()
+    reg_lo, reg_hi = 100 * (bb.after - 1.96 * sb.after) / win_pre.m4_kwh.mean(), \
+        100 * (bb.after + 1.96 * sb.after) / win_pre.m4_kwh.mean()
+    q1 = both[both.heat_bin == "Q1 low"].groupby("when").heat_kwh.mean()
     rep += ["**T4. The 20 Jul change: naive vs like-for-like.** Production days Mon–Sat, 1 Jun–19 Jul vs 21 Jul–31 Aug:", "",
             f"- Naive: M4 fell {naive:.1f} % per day. Over the same windows the physics heat from production fell {heat_drop:.1f} %.",
-            f"- Like-for-like (same production-heat quarter, weighted by days): M4 changed {like:+.1f} %.", "",
+            f"- Like-for-like (same production-heat quarter, weighted by days): M4 changed {like:+.1f} %; 95 % range "
+            f"{lo:+.1f} to {hi:+.1f} % (2,000 bootstrap resamples of days).",
+            f"- Regression, daily M4 on production heat plus an after-20-Jul term (n = {nb}): {reg_pct:+.1f} %, "
+            f"95 % range {reg_lo:+.1f} to {reg_hi:+.1f} %.", "",
             md_table(t4, index=True, floatfmt="{:.1f}"), "",
-            "Outdoor °C before is missing on days in the stuck window. This is a first look, not the answer: Deep water "
-            "will model weather and load together and give a range.", ""]
+            ("**Both ranges include zero: with production heat alone, this first look cannot tell the change from no "
+             "change.** " if lo < 0 < hi and reg_lo < 0 < reg_hi else "")
+            + f"The quarters disagree in sign, and Q1 is unbalanced (mean heat {q1.get('before', np.nan):.0f} kWh/day "
+            f"before vs {q1.get('after', np.nan):.0f} after). Outdoor °C before is missing on days in the stuck window. "
+            "This is a first look, not the answer: Deep water will model weather and load together.", ""]
 
     # step 4
     rep += ["### Step 4. What this means for the next stages", "",

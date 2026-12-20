@@ -319,8 +319,8 @@ def main() -> None:
         "Sundays are kept: the chillers still run for the cold store.", "shore-clean-hourly.csv")
 
     # write outputs
-    loop.to_csv(WORK / "shore-clean-15min.csv", index=False, float_format="%.4g")
-    h.to_csv(WORK / "shore-clean-hourly.csv", index=False, float_format="%.6g")
+    loop.to_csv(WORK / "shore-clean-15min.csv", index=False, float_format="%.10g")
+    h.to_csv(WORK / "shore-clean-hourly.csv", index=False, float_format="%.10g")
     batch = batch[BATCH_COLS]
     batch.to_csv(WORK / "shore-clean-batches.csv", index=False)
     write_structure(loop, h, batch)

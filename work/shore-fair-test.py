@@ -42,11 +42,14 @@ def reproduce_pilot() -> dict:
     import sys
     argv = sys.argv
     sys.argv = ["cooling_model.py", str(DATA), "--json"]
+    dont_write = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True          # never write __pycache__ into data/
     try:
         with contextlib.redirect_stdout(buf):
             spec.loader.exec_module(mod)
     finally:
         sys.argv = argv
+        sys.dont_write_bytecode = dont_write
     import json
     out = buf.getvalue().strip().splitlines()
     return {"text": "\n".join(out[:-1]), **json.loads(out[-1])}
@@ -59,9 +62,12 @@ def build_frame() -> pd.DataFrame:
     h["litres"] = h[fmt].sum(axis=1)
     h["outdoor_prev_c"] = h.outdoor_temp_c.shift(1)             # previous hour, cleaned
     h["glycol_return_prev_c"] = h.glycol_return_c.shift(1)      # previous hour's mean
+    h["litres_prev"] = h.litres.shift(1)                        # previous hour's actual litres (truly known)
+    h["m4_prev_kw"] = h.m4_kw.shift(1)                          # persistence: last hour's mean M4
     q["hour"] = q.t.dt.floor("h")
-    df = q.merge(h[["t", "litres", "outdoor_raw_c", "outdoor_temp_c", "outdoor_prev_c", "glycol_return_prev_c",
-                    "stuck_outdoor", "fit_ok"]].rename(columns={"t": "hour"}), on="hour", how="left")
+    df = q.merge(h[["t", "litres", "litres_prev", "m4_prev_kw", "outdoor_raw_c", "outdoor_temp_c", "outdoor_prev_c",
+                    "glycol_return_prev_c", "stuck_outdoor", "fit_ok"]].rename(columns={"t": "hour"}),
+                 on="hour", how="left")
     df["glycol_return_next_c"] = df.glycol_return_c.shift(-1)    # the pilot's "aligned" return: 15 min later
     df["f_given_temp_sq"] = df.outdoor_raw_c ** 2
     df["f_ahead_temp_sq"] = df.outdoor_prev_c ** 2
@@ -72,6 +78,7 @@ def build_frame() -> pd.DataFrame:
 INPUTS = {
     "as given": ["f_given_temp_sq", "litres", "glycol_return_next_c"],
     "hour-ahead": ["f_ahead_temp_sq", "litres", "glycol_return_prev_c"],
+    "hour-ahead, previous-hour litres": ["f_ahead_temp_sq", "litres_prev", "glycol_return_prev_c"],
     "day-ahead": ["f_day_temp_sq", "litres"],
 }
 
@@ -107,12 +114,21 @@ def run(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         p = m.predict(te[cols])
         rows.append({"inputs": name, "split": "by date", "train": "1 Dec 2025-30 Apr 2026",
                      "test": "1 May-20 Jul 05:45 (stuck sensor hours out)", "n_train": len(tr_all), "n_test": len(te),
-                     **metrics(te.chillers_kw, p, te.hour), "glycol_coef": m.coef_[2] if len(cols) == 3 else np.nan})
+                     **metrics(te.chillers_kw, p, te.hour), "glycol_coef": m.coef_[2] if len(cols) == 3 else np.nan,
+                     "train_last": tr_all.plant_time.max(), "test_first": te.plant_time.min(),
+                     "test_last": te.plant_time.max()})
         te = te.assign(p=p, month=te.plant_time.dt.to_period("M"))
         for mo, g in te.groupby("month"):
             mm = metrics(g.chillers_kw, g.p.to_numpy(), g.hour)
             monthly.append({"inputs": name, "month": str(mo), "n": len(g), "rmse_kw": mm["rmse_kw"],
                             "bias_pct": mm["bias_pct"], "mean_kw": mm["mean_kw"]})
+    # persistence: no model, predict each reading with last hour's mean M4 (known at the start of the hour)
+    d = df.dropna(subset=["m4_prev_kw", "chillers_kw"])
+    te = d[in_test.loc[d.index]]
+    rows.append({"inputs": "persistence (no model)", "split": "by date", "train": "none",
+                 "test": "1 May-20 Jul 05:45 (stuck sensor hours out)", "n_train": 0, "n_test": len(te),
+                 **metrics(te.chillers_kw, te.m4_prev_kw.to_numpy(), te.hour), "glycol_coef": np.nan,
+                 "train_last": pd.NaT, "test_first": te.plant_time.min(), "test_last": te.plant_time.max()})
     return pd.DataFrame(rows), pd.DataFrame(monthly)
 
 
@@ -131,7 +147,24 @@ def setpoint_diagnostic(df: pd.DataFrame) -> dict:
     act = chk.chillers_kw.sum() * 0.25 / 1000
     shifted = chk[cols].assign(glycol_return_next_c=chk.glycol_return_next_c - 1.0)
     exp_shift = m.predict(shifted).sum() * 0.25 / 1000
-    return {"coef": m.coef_[2], "expected": exp, "actual": act, "saving": 100 * (1 - act / exp),
+    hh = pd.read_csv(WORK / "shore-clean-hourly.csv", parse_dates=["t", "plant_time"])
+    hh["plate_heat_kwh"] = (hh.cooling_cold_l * 30 + hh.cooling_pet_l * 14) * 4.0 / 3600   # A4, A5
+    hh["coldfill_l"] = hh[["glass_330ml_l", "can_330ml_l", "can_500ml_l"]].sum(axis=1)
+    hh["dt_k"] = hh.glycol_return_c - hh.glycol_supply_c
+
+    def win(a, b):
+        return hh[(hh.plant_time >= a) & (hh.plant_time < b)]
+    hpre, hpost = win("2026-07-06", "2026-07-20 06:00"), win("2026-07-20 06:00", "2026-08-03")
+    htr, hchk = win(*TRAIN), win("2026-08-10", "2026-09-21")
+
+    def idle(x):
+        return x[(x.cooling_cold_l + x.cooling_pet_l) == 0]
+    a15 = {"sup_train": htr.glycol_supply_c.mean(), "sup_chk": hchk.glycol_supply_c.mean(),
+           "dt_idle_train": idle(htr).dt_k.mean(), "dt_idle_chk": idle(hchk).dt_k.mean(),
+           "n_idle_train": len(idle(htr)), "n_idle_chk": len(idle(hchk))}
+    return {**a15, "plate_pre": hpre.plate_heat_kwh.mean(), "plate_post": hpost.plate_heat_kwh.mean(),
+            "cf_pre": hpre.coldfill_l.sum() / 1000, "cf_post": hpost.coldfill_l.sum() / 1000,
+            "coef": m.coef_[2], "expected": exp, "actual": act, "saving": 100 * (1 - act / exp),
             "expected_shift": exp_shift, "saving_shift": 100 * (1 - act / exp_shift),
             "ret_pre": pre.glycol_return_c.mean(), "ret_post": post.glycol_return_c.mean(),
             "sup_pre": pre.glycol_supply_c.mean(), "sup_post": post.glycol_supply_c.mean(),
@@ -157,6 +190,8 @@ def main() -> None:
         return res[(res.inputs == inputs) & (res.split.str.startswith(split))].iloc[0]
     given_rand, given_date = pick("as given", "random"), pick("as given", "by date")
     ahead_date, day_date = pick("hour-ahead", "by date"), pick("day-ahead", "by date")
+    prevl_date = pick("hour-ahead, previous-hour litres", "by date")
+    persist = pick("persistence (no model)", "by date")
 
     rep = ["# Shore: a fair test of the pilot's cooling model", "",
            "Generated by `work/shore-fair-test.py` from the clean tables (`make all`). Every number below comes from "
@@ -220,34 +255,56 @@ def main() -> None:
             f"CV(RMSE) {ahead_date.cv_rmse_pct:.1f} %, above the 30 % limit the report itself quotes. Without the future "
             "return, the model must predict the load from the weather and total litres, and total litres are blind to "
             "the mix.",
+            f"- **A naive forecast** (\"same as last hour\", no model at all): RMSE {persist.rmse_kw:.1f} kW, bias "
+            f"{persist.bias_pct:+.1f} %. The fair version of the pilot's model beats it by only "
+            f"{persist.rmse_kw - ahead_date.rmse_kw:.1f} kW: its inputs add little beyond what last hour already shows.",
+            f"- **Previous hour's actual litres** instead of the plan (truly known in time): RMSE "
+            f"{prevl_date.rmse_kw:.1f} kW, bias {prevl_date.bias_pct:+.1f} %, close to the planned-litres version "
+            f"({ahead_date.rmse_kw:.1f} kW). Whether the plan is exact is not what limits this model.",
             f"- **Day-ahead** (what Open sea needs): RMSE {day_date.rmse_kw:.1f} kW, bias {day_date.bias_pct:+.1f} %.",
             f"- **The glycol coefficient** is {given_rand.glycol_coef:.1f} kW/°C as given and "
             f"{ahead_date.glycol_coef:.1f} kW/°C with the previous hour's return. It measures how much the return "
-            "temperature tracks the load, not what a warmer glycol does to the chillers. The datasheet says warmer "
-            "glycol *lowers* chiller power (about 3 % per °C); a positive coefficient here cannot be read as a "
-            "setpoint effect.", "",
+            "temperature tracks the load, not what a warmer glycol does to the chillers. The datasheet's sensitivity "
+            "(about 3 % less power per °C) is for the *leaving* (supply) glycol, a setting; this coefficient is on the "
+            "*return*, a symptom of the load. The two cannot be compared, and a positive return coefficient says nothing "
+            "about the setpoint.", "",
             "## 6. What this means for the saving claim", "",
             "The setpoint change moved the model's own input. Two weeks either side of 20 Jul 06:00:", "",
             "| | 6-20 Jul | 20 Jul-3 Aug | change |", "|---|---|---|---|",
             f"| glycol supply, °C | {sd['sup_pre']:.2f} | {sd['sup_post']:.2f} | {sd['sup_post'] - sd['sup_pre']:+.2f} |",
             f"| glycol return, °C | {sd['ret_pre']:.2f} | {sd['ret_post']:.2f} | {sd['ret_post'] - sd['ret_pre']:+.2f} |",
-            f"| M4, kW | {sd['kw_pre']:.1f} | {sd['kw_post']:.1f} | {sd['kw_post'] - sd['kw_pre']:+.1f} |", "",
+            f"| M4, kW | {sd['kw_pre']:.1f} | {sd['kw_post']:.1f} | {sd['kw_post'] - sd['kw_pre']:+.1f} |",
+            f"| plate-cooler heat, kWh per hour (physics) | {sd['plate_pre']:.1f} | {sd['plate_post']:.1f} | "
+            f"{sd['plate_post'] - sd['plate_pre']:+.1f} |",
+            f"| glass/can litres packed, thousand | {sd['cf_pre']:.0f} | {sd['cf_post']:.0f} | "
+            f"{sd['cf_post'] - sd['cf_pre']:+.0f} |", "",
             f"With a coefficient of {sd['coef']:+.1f} kW per °C of return temperature, a return that is about 1 °C "
             f"warmer makes the model expect about {sd['coef']:.0f} kW more, every 15 minutes, even if the load is the "
             "same: it reads the warmer return as extra load. Whatever the meter does, that extra expectation is "
-            "counted as \"saving\". (M4 itself rose after 20 Jul, but the weeks after were hot and the outdoor sensor "
-            "was stuck in the weeks before, so that rise says nothing about the change on its own.)", "",
+            "counted as \"saving\". (M4 itself rose after 20 Jul: the weeks after carried more production load, as the "
+            "table shows, and were hot, while the outdoor sensor was stuck in the weeks before. So that rise says nothing "
+            "about the change on its own.)", "",
             "| saving check, 10 Aug-20 Sep | expected MWh | metered MWh | saving |", "|---|---|---|---|",
             f"| pilot, as given | {sd['expected']:.1f} | {sd['actual']:.1f} | {sd['saving']:.1f} % |",
             f"| same model, return taken back down 1.0 °C | {sd['expected_shift']:.1f} | {sd['actual']:.1f} | "
             f"{sd['saving_shift']:.1f} % |", "",
+            "Taking the return back down by exactly 1.0 °C rests on assumption **A15**: at the same load, the return "
+            "temperature moves with the supply setpoint (return − supply unchanged). Evidence, with the plate cooler idle:", "",
+            "| | training months (Dec-Apr) | saving check (10 Aug-20 Sep) |", "|---|---|---|",
+            f"| glycol supply, °C | {sd['sup_train']:.2f} | {sd['sup_chk']:.2f} |",
+            f"| return − supply with the plate cooler idle, K | {sd['dt_idle_train']:.2f} (n = {sd['n_idle_train']} h) | "
+            f"{sd['dt_idle_chk']:.2f} (n = {sd['n_idle_chk']} h) |", "",
+            f"The supply moved {sd['sup_chk'] - sd['sup_train']:+.2f} °C; the idle ΔT moved only "
+            f"{sd['dt_idle_chk'] - sd['dt_idle_train']:+.2f} K (warmer weather adds idle load in August). So the 1.0 °C "
+            "shift is a fair first approximation, not an exact one.", "",
             f"About {sd['saving'] - sd['saving_shift']:.0f} of the {sd['saving']:.0f} percentage points come from the "
             "setpoint raising the model's input, not from the meter. The rest is still not a clean saving: the August "
             "mix had far less glass and can (profile K2), and this winter-trained model has never seen August. "
             "This is a diagnostic of the pilot's number, not our answer: Deep water measures the saving properly.", "",
             "## 7. Assumptions added", "",
-            "- **A13**: the hourly litres packed equal the plan known before the hour. In reality the plan differs a "
-            "little from what is packed, so the fair errors above are slightly optimistic.",
+            "- **A13**: the hourly litres packed equal the plan known before the hour. Using the previous hour's actual "
+            "litres instead gives a similar error (section 5), so this assumption does not flatter the result much.",
+            "- **A15**: at equal load, the glycol return moves with the supply setpoint (section 6).",
             "- **A14**: the day-ahead test uses the measured outdoor temperature as a perfect forecast. A real "
             "forecast adds error, so the day-ahead error is also slightly optimistic.", ""]
     (WORK / "shore-fair-test.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
