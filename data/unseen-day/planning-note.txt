@@ -1,0 +1,29 @@
+Planning note for Thursday 27 Aug 2026 (written by Imre Kader, 30 Nov 2026)
+
+Dario asked two things. What would this day cost next year? Could a better cooling plan cost less?
+Plan it at next year's prices, in prices-by-hour.csv. These are the day and night rates we pay now, plus the
+supplier's new weekday price for 16:00 to 19:00, which starts on 1 Jan 2027. Price only the energy: this day's plan
+does not change the month's highest half hour.
+
+What can change, hour by hour
+1. The glycol store tank (60 m³, see equipment-ratings.xlsx). Until now it has always been held at the supply
+   setpoint, -1.0 °C, so the BMS has no channel for it. We can cool it down to -6.0 °C and let it warm back. The tank
+   is well mixed. The glycol that goes to the users is at the tank's temperature, and so is the glycol the chillers
+   must make.
+2. When the four LE-P10 batches (sheet 'Cooling' in the plan) are cooled. Each batch is ready at its planned
+   cool_start. It can wait in its blend tank. But it must be cooled within three hours after the hour it is ready
+   in. For example, a batch ready at 06:20 must be cooled by 10:00. The last batch must be done by 22:00.
+Everything else stays as planned: the filling plan, line A down, the night clean.
+
+Limits from quality (Greta Solberg, process limits of 2 Nov 2026)
+- "Air in the cold store at 4 °C or below, at all times, on every day."
+- "If the air is above 5 °C for more than 2 hours, I hold all stock in the store and check it."
+- "PET is filled at 18 °C." So the plate cooler must take each LE-P10 batch from 32 °C to 18 °C.
+
+Limits from me
+- Glycol to the users at -1.0 °C or colder. The plate cooler and the cold-store coil are sized for -1.0 °C. If the
+  glycol is warmer, the cold store warms.
+- The tank never colder than -6.0 °C. The chillers trip at -7 °C.
+- The chillers stay on all day. Together they cannot make less than about 40 kW of cooling. Their capacity is on
+  the ratings sheet.
+- The plate cooler takes at most 14,000 L an hour. It is staffed from 06:00 to 22:00 only.
