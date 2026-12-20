@@ -1,10 +1,10 @@
 # Lumera Drinks — Applied Scientist take-home
 
-**Where I stopped:** Shore, step 2 of 5 (repo set-up and data profile done; cleaning next).
+**Where I stopped:** Shore, step 3 of 5 (repo set-up, data profile and cleaning done; pilot reproduction and fair test next).
 
 | Folder / file | What is in it |
 |---|---|
-| `work/` | Code, tests output and notes for each depth, named `shore-`, `shallows-`, `deep-`, `open-`. Run with `make all`. |
+| `work/` | Code, outputs and notes for each depth, named `shore-`, `shallows-`, `deep-`, `open-`. `assumptions.md` lists every assumption. Run with `make all`. |
 | `tests/` | Checks on the raw data and the code (`make test`). |
 | `hand-over/` | Hand-over for the next seat (AI engineer). |
 | `ai-record/` | Every AI chat, and how-i-used-ai.md. |
