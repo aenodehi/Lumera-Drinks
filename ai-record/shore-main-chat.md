@@ -7,7 +7,7 @@
 | Date | Sunday 20 Dec 2026 |
 | Chat | "Chiller cooling energy analysis", https://claude.ai/chat/9d8ac1d9-ce64-3aa0-947c-3fad8038067e (55 turns) |
 | Stage covered | Shore, from first read of the brief to merge (pull request #1) |
-| Full transcript | To be exported from the Claude app and saved beside this file as `shore-main-chat-transcript` (.md or .pdf). This file is the structured record: every prompt verbatim, what Claude did, and the outcome. |
+| Full transcript | [`shore-main-chat-transcript.md`](shore-main-chat-transcript.md): every message from both sides in full, converted from the Claude app's data export. It runs to message 35; this structured record covers prompts 1–28, written at prompt 28. |
 | Other AI records | `shore-independent-review.md`: a separate Claude agent's review, started from this chat |
 
 ## How the work was run
