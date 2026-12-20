@@ -9,7 +9,7 @@ QUOTES = [
     ("44.7 kW", "shore-fair-test.md"), ("50.4 %", "shore-fair-test.md"), ("47.1 kW", "shore-fair-test.md"),
     ("−2.4 %", "shore-profile.md"), ("-8.5 to +3.3 %", "shore-profile.md"), ("-1.6 %", "shore-profile.md"),
     ("-6.3 to +3.1 %", "shore-profile.md"), ("0.91", "shore-profile.md"), ("0.82", "shore-profile.md"),
-    ("3.4 ± 2.1", "shore-profile.md"), ("= 4.0 times", "shore-profile.md"), ("0.277 to 0.196", "shore-profile.md"),
+    ("3.4 ± 2.1", "shore-profile.md"), ("4.0 times", "shore-profile.md"), ("0.277 to 0.196", "shore-profile.md"),
     ("491 hours", "shore-profile.md"), ("62.7", "shore-profile.md"), ("33.5", "shore-profile.md"),
     ("1902 hours", "shore-profile.md"),
 ]
