@@ -1,6 +1,6 @@
 # Lumera Drinks — Applied Scientist take-home
 
-**Where I stopped:** end of Shore (depth 1 of 4): data profiled and cleaned, pilot reproduced and fairly tested. Independent review and Shallows next.
+**Where I stopped:** end of Shore (depth 1 of 4), independently reviewed. Results, decisions and tests in one page: [`work/shore-summary.md`](work/shore-summary.md). Shallows next.
 
 | Folder / file | What is in it |
 |---|---|
