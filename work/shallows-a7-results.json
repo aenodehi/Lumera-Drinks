@@ -1,0 +1,1185 @@
+{
+ "design_kw_per_k": 108.15,
+ "tank_kwh_per_k": 61.8,
+ "main": {
+  "window_weeks": 10,
+  "days_before": 49,
+  "days_after": 68,
+  "regression_pct": -1.2589765148057208,
+  "regression_ci": [
+   -5.137384771945469,
+   1.6597136863060296
+  ],
+  "strata_pct": -5.254760405420489,
+  "strata_ci": [
+   -10.310914578361901,
+   -0.8506803702512388
+  ],
+  "storage_abs_mean_kwh": 1.4750128205128195,
+  "storage_share_pct": 0.0490341716278704
+ },
+ "raw": [
+  {
+   "days": 49,
+   "dt_mean_k": 1.9251126701,
+   "q_kw_mean": 142.7265042033,
+   "out_mean_c": 21.8052721088,
+   "cold_share": 0.7078357961,
+   "proxy_kw_per_k": 66.6633757812,
+   "period": "before 20 Jul"
+  },
+  {
+   "days": 68,
+   "dt_mean_k": 1.6534237132,
+   "q_kw_mean": 112.8122587883,
+   "out_mean_c": 21.4648897059,
+   "cold_share": 0.3992400336,
+   "proxy_kw_per_k": 58.5273599605,
+   "period": "after 20 Jul"
+  }
+ ],
+ "robustness": [
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.2589765148
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.8219318972
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -5.6685481248
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -5.6926599528
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -5.2547604054
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -4.0706610425
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.0175390223
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.6102112255
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -4.2251589021
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -4.4557714474
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -3.7603633216
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -3.1702955872
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.0109764531
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.6052004369
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -3.4260851949
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -3.7727218669
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -3.3549209767
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.9871446781
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.1839008125
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -0.7657424194
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -2.1042776855
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.4517847932
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -2.381288416
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.2399857101
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.3896532106
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -0.951349459
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.7611584926
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.1952164221
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -2.2238045469
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.2825532982
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.5275594273
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.085748941
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.4402255764
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.951323311
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -2.2731027139
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.3626007132
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.0853812226
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -0.6226027671
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.9543717078
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.4124991166
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.7272659092
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.7860423903
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.2289061183
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -0.7603464131
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.6788874489
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.2153440079
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.7274589816
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.0336249613
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.3450744426
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -0.8781352815
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -0.4348402491
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -1.0393951687
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 117,
+   "proxy_change_pct": -1.866421128
+  },
+  {
+   "window": "main, \u00b110 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 138,
+   "proxy_change_pct": -2.151658376
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.921554463
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.9918610253
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -8.2028389343
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -7.0244538931
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -2.8693242729
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -0.8846532348
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.665551813
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.6780802008
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -6.1589889408
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -5.3087306883
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -2.1691108685
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -0.3067598224
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.6091091575
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.5935285482
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -4.8781293234
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -4.288194039
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -2.1613113049
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 0,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -0.0677643253
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.1357136001
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.113411562
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -4.2822666794
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -3.6123991445
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": 0.4279912192
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": 0.5343729012
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.202375193
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.1481610974
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -3.409182495
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -2.9638350292
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -0.3289397394
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": 0.3982787141
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.2309465334
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.1729140774
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -2.6629467215
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -2.4218172679
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -0.8388761151
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 20,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": 0.2888980384
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -0.8947948489
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -0.8336867091
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -2.361303915
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -2.0447440384
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": 0.6225876502
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": 0.6486086428
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -0.9521149651
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -0.8834126207
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.7457775872
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.6165782852
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": 0.0103014513
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 0.5,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": 0.5358600858
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -0.9883132989
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, free slope",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -0.924940203
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -1.2059607273
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "regression, slope 1",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": -1.244162954
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "outdoor as measured",
+   "days": 61,
+   "proxy_change_pct": -0.4618735608
+  },
+  {
+   "window": "\u00b16 weeks",
+   "base_kw": 40,
+   "ua_kw_per_k": 1.0,
+   "method": "matched cells",
+   "outdoor": "stuck weeks with rebuilt outdoor",
+   "days": 82,
+   "proxy_change_pct": 0.3216036724
+  }
+ ],
+ "robust_summary": {
+  "cases": 108,
+  "min_pct": -8.20283893431939,
+  "max_pct": 0.6486086427527127,
+  "share_same_sign": 0.9166666666666666,
+  "share_inside_equiv": 0.9351851851851852,
+  "share_positive": 0.08333333333333333
+ },
+ "weekly": [
+  {
+   "week": "2026-05-11/2026-05-17",
+   "days": 7,
+   "proxy_rel": 1.1303429105,
+   "dt_mean_k": 1.9098660714
+  },
+  {
+   "week": "2026-05-18/2026-05-24",
+   "days": 7,
+   "proxy_rel": 1.1764515013,
+   "dt_mean_k": 1.9515029762
+  },
+  {
+   "week": "2026-05-25/2026-05-31",
+   "days": 7,
+   "proxy_rel": 1.1643056471,
+   "dt_mean_k": 1.9613244048
+  },
+  {
+   "week": "2026-06-01/2026-06-07",
+   "days": 7,
+   "proxy_rel": 1.1029106453,
+   "dt_mean_k": 1.8380357143
+  },
+  {
+   "week": "2026-06-08/2026-06-14",
+   "days": 7,
+   "proxy_rel": 1.1680668153,
+   "dt_mean_k": 1.8920535714
+  },
+  {
+   "week": "2026-06-15/2026-06-21",
+   "days": 7,
+   "proxy_rel": 1.1344205995,
+   "dt_mean_k": 1.9282440476
+  },
+  {
+   "week": "2026-06-22/2026-06-28",
+   "days": 7,
+   "proxy_rel": 1.0965871318,
+   "dt_mean_k": 1.9947619048
+  },
+  {
+   "week": "2026-07-20/2026-07-26",
+   "days": 6,
+   "proxy_rel": 1.0359577352,
+   "dt_mean_k": 1.8753125
+  },
+  {
+   "week": "2026-07-27/2026-08-02",
+   "days": 7,
+   "proxy_rel": 1.09176837,
+   "dt_mean_k": 1.8983928571
+  },
+  {
+   "week": "2026-08-03/2026-08-09",
+   "days": 7,
+   "proxy_rel": 1.0712635212,
+   "dt_mean_k": 2.1054315476
+  },
+  {
+   "week": "2026-08-10/2026-08-16",
+   "days": 7,
+   "proxy_rel": 0.9618314178,
+   "dt_mean_k": 1.4635416667
+  },
+  {
+   "week": "2026-08-17/2026-08-23",
+   "days": 7,
+   "proxy_rel": 0.9272992019,
+   "dt_mean_k": 1.3452232143
+  },
+  {
+   "week": "2026-08-24/2026-08-30",
+   "days": 6,
+   "proxy_rel": 0.7089911858,
+   "dt_mean_k": 1.4316666667
+  },
+  {
+   "week": "2026-08-31/2026-09-06",
+   "days": 7,
+   "proxy_rel": 0.8687353047,
+   "dt_mean_k": 1.456577381
+  },
+  {
+   "week": "2026-09-07/2026-09-13",
+   "days": 7,
+   "proxy_rel": 0.9482155179,
+   "dt_mean_k": 1.5480654762
+  },
+  {
+   "week": "2026-09-14/2026-09-20",
+   "days": 7,
+   "proxy_rel": 1.21586261,
+   "dt_mean_k": 1.7591220238
+  },
+  {
+   "week": "2026-09-21/2026-09-27",
+   "days": 7,
+   "proxy_rel": 1.1336392671,
+   "dt_mean_k": 1.650922619
+  }
+ ],
+ "idle": [
+  {
+   "band": "<12",
+   "dt_before_k": 0.4433333333,
+   "dt_after_k": 0.3678409091,
+   "hours_before": 3,
+   "hours_after": 44,
+   "dt_change_k": -0.0754924242
+  },
+  {
+   "band": "12-16",
+   "dt_before_k": 0.4839864865,
+   "dt_after_k": 0.5001980198,
+   "hours_before": 37,
+   "hours_after": 101,
+   "dt_change_k": 0.0162115333
+  },
+  {
+   "band": "16-20",
+   "dt_before_k": 0.5483173077,
+   "dt_after_k": 0.61748,
+   "hours_before": 52,
+   "hours_after": 125,
+   "dt_change_k": 0.0691626923
+  },
+  {
+   "band": "20-24",
+   "dt_before_k": 0.633525641,
+   "dt_after_k": 0.7063221154,
+   "hours_before": 39,
+   "hours_after": 104,
+   "dt_change_k": 0.0727964744
+  },
+  {
+   "band": ">24",
+   "dt_before_k": 0.7438214286,
+   "dt_after_k": 0.8335294118,
+   "hours_before": 70,
+   "hours_after": 170,
+   "dt_change_k": 0.0897079832
+  }
+ ],
+ "mix_corr_all": 0.37384638980520746,
+ "mix_corr_after": 0.5091260115178139,
+ "verdict": "Inconclusive",
+ "rule": {
+  "equiv_pct": 5.0,
+  "agree_share": 0.8,
+  "min_idle_hours": 20
+ },
+ "text": {
+  "headline": "Inconclusive. At matched load, outdoor temperature, mix and day type, the relative flow proxy Q/\u0394T is 1.3 % lower after 20 Jul (95 % range -5.1 to +1.7 %, week-block bootstrap). Matched cells give -5.3 % (-10.3 to -0.9 %). Across 108 robustness cases the change runs from -8.2 to +0.6 %, 92 % of them with the main case's sign.",
+  "idle": "In idle hours (no plate-cooler load), in the 4 outdoor bands with at least 20 hours on each side, \u0394T is higher after 20 Jul (by +0.016 to +0.090 K). These hours carry only the omitted base and envelope loads, so they test \u0394T without the load estimate, but cannot separate a flow change from a change in those loads.",
+  "methods": "The two matching methods disagree on whether the change differs from zero: matched cells exclude zero, the regression does not. Both point the same way, and both are within \u00b110 %.",
+  "mix": "The daily proxy correlates +0.37 with the glass/can share across the window (+0.51 after 20 Jul alone): it is lower on PET-heavy days. If only flow mattered it would not follow the mix. More likely the load estimate errs by mix (the cold-store term is already inconclusive in step 1), which blurs any flow signal.",
+  "attribution": "The bypass repair and the setpoint change (\u22122.0 \u2192 \u22121.0 \u00b0C) were made on the same morning. Whatever the verdict, a before/after difference cannot be attributed to the repair alone.",
+  "storage": "Tank storage over a day averages 1 kWh in absolute terms, 0.0 % of the daily load; it is subtracted day by day."
+ }
+}
