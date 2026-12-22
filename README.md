@@ -1,6 +1,6 @@
 # Lumera Drinks — Applied Scientist take-home
 
-**Where I stopped:** Shallows (depth 2 of 4), step 1 of 7: thermal energy balance done ([`work/shallows-energy-balance.md`](work/shallows-energy-balance.md)); A7 bypass investigation next. Shore summary: [`work/shore-summary.md`](work/shore-summary.md).
+**Where I stopped:** Shallows (depth 2 of 4), step 1 of 7 done and independently reviewed ([`work/shallows-energy-balance.md`](work/shallows-energy-balance.md); review in `ai-record/`). A7 bypass investigation next. Shore summary: [`work/shore-summary.md`](work/shore-summary.md).
 
 | Folder / file | What is in it |
 |---|---|
