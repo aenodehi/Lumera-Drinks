@@ -165,7 +165,8 @@ def spread(series: np.ndarray, kernel: np.ndarray) -> np.ndarray:
 # Glycol, tank and capacity
 # ---------------------------------------------------------------------------------------------------------------
 def glycol_kw_per_k(flow_m3_h: float | None = None) -> float:
-    """Cooling carried per K of return − supply at a given flow (design flow by default): ṁ × cp."""
+    """Cooling carried per K of return − supply at a given flow: ṁ × cp. The default is the DESIGN flow from the
+    pump curve (a reference), not a measured flow: no flow meter exists in the data (A7)."""
     r = ratings()
     flow = r.glycol_flow_m3_h if flow_m3_h is None else flow_m3_h
     return flow * 1000 * r.glycol_density_kg_l * r.glycol_cp_kj_kg_k / S_PER_H
@@ -189,4 +190,6 @@ def capacity_kw(outdoor_c):
 
 
 def reference_eer_at_35c() -> float:
+    """EER at 35 °C outdoor air only (datasheet). Not comparable with the 135 kW nameplate input, whose rating
+    condition is not stated (A23): never use the two together as a validation."""
     return ratings().eer_at_35c

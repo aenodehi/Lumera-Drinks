@@ -16,6 +16,8 @@ Q_{load} = Q_{plate} + Q_{store,product} + Q_{store,envelope} + Q_{tank} + Q_{ba
 | Q_store,envelope | UA × (T_surround − 3 °C); surroundings unknown (A17) | step 3 |
 | Q_base | Pipes (A19), store fans and door heaters (0–15 kW, A20), other gains | step 3, bounded |
 
+Rating conditions (A23): the 135 kW electrical input per chiller is a nameplate value with no stated condition; the EER of 2.5 is stated only at 35 °C outdoor air. The two may describe different conditions, so they are not compared with each other as a check, and neither is used as a measured efficiency. The EER serves only as a reference point at 35 °C.
+
 Unit rule (A16): Q [kW] = L/h × c [kJ/(L·K)] × ΔT [K] / 3600. The specific heats are per litre, so no density is multiplied in. Tested per format in `tests/test_shallows_physics.py`.
 
 ## 2. Energy accounting
@@ -61,7 +63,7 @@ Before the change, 5,052 hours on 213 days: M4 explained by the plate-cooler loa
 
 - **Best fit: τ = 3 h** (R² 0.9327 vs 0.9071 for same-hour booking).
 - **Physics check:** a kW of heat should cost the same electricity whichever way it enters. At τ = 3 h the store coefficient is 1.50 times the plate coefficient (95 % range 1.38–1.61, day bootstrap); same-hour booking gives 0.94. A ratio near 1 means the store heat is in the right place and of the right size.
-- **The ratio is not 1.** Its range excludes 1: at the best delay, the cold-store term carries more than its own product heat. Likely reasons, which the data alone cannot separate: loads that happen while glass and can are packed (door openings, fans, forklift traffic), product entering warmer than the rated 30 °C, or a delay that is not a single exponential. Step 3 therefore does not force the ratio to 1; it reports the cold-store term with this caveat, and it is a question for Imre and Greta.
+- **The ratio is not 1.** Its range excludes 1: at the best delay, the cold-store term carries more than its own product heat. Likely reasons, which the data alone cannot separate: loads that happen while glass and can are packed (door openings, fans, forklift traffic), product entering warmer than the rated 30 °C, or a delay that is not a single exponential. It is a diagnostic, not a load we can name yet: section 3b tests what it goes with, and step 3 does not force the ratio to 1.
 - Both coefficients are about 0.27 kW of electricity per kW of heat: a marginal COP near 3.7. This is a first look only; step 3 estimates efficiency properly.
 - Cold-store product heat is 36 % of the computed thermal load, so its timing matters hour by hour but not for daily totals.
 
@@ -79,6 +81,71 @@ Independent evidence, from the cold-store air itself: mean air temperature in th
 | 8 | 254 | 3.32 | +0.16 |
 
 The store air stays warmer for about 7 hours after packing stops. Over hours 1-6 the excess falls with a half-life of 2.2 h (exponential fit), an e-folding time of 3.2 h: the same order as the τ = 3 h that the chiller meter prefers. Two independent signals agree on a delay of a few hours, not the same hour.
+
+### 3a. Is the delay real, or fitted to the hours that scored it?
+
+The table above chose τ with the same hours it scored it on. Three checks on hours not used to choose it:
+
+**Leave one month out, before the change.** Each month is predicted by a model fitted on the other months, for every delay:
+
+| tau_h | held_out_r2 |
+|---|---|
+| 0 | 0.8981 |
+| 0.5 | 0.9023 |
+| 1 | 0.9104 |
+| 2 | 0.9200 |
+| 3 | 0.9214 |
+| 4 | 0.9184 |
+| 6 | 0.9082 |
+| 8 | 0.8981 |
+| 12 | 0.8819 |
+| 16 | 0.8700 |
+| 24 | 0.8539 |
+
+**Nested choice.** In each fold the delay is chosen on the training months only, then scored on the held-out month:
+
+| held-out month | hours | delay chosen on the other months, h | best delay for this month, h | held-out R², chosen delay | held-out R², same hour |
+|---|---|---|---|---|---|
+| 2025-12 | 744 | 3 | 3 | 0.927 | 0.889 |
+| 2026-01 | 744 | 3 | 2 | 0.811 | 0.803 |
+| 2026-02 | 666 | 3 | 3 | 0.940 | 0.912 |
+| 2026-03 | 743 | 3 | 3 | 0.938 | 0.919 |
+| 2026-04 | 720 | 3 | 3 | 0.928 | 0.899 |
+| 2026-05 | 744 | 3 | 3 | 0.945 | 0.911 |
+| 2026-06 | 675 | 3 | 3 | 0.881 | 0.863 |
+
+**Replication after the change** (Aug-Nov, hours never used to choose τ; own coefficients):
+
+| tau_h | r2_after_change | ratio_store_to_plate |
+|---|---|---|
+| 0 | 0.9020 | 0.76 |
+| 0.5 | 0.9051 | 0.81 |
+| 1 | 0.9119 | 0.93 |
+| 2 | 0.9217 | 1.11 |
+| 3 | 0.9248 | 1.22 |
+| 4 | 0.9236 | 1.26 |
+| 6 | 0.9169 | 1.28 |
+| 8 | 0.9097 | 1.26 |
+| 12 | 0.8983 | 1.21 |
+| 16 | 0.8898 | 1.17 |
+| 24 | 0.8782 | 1.07 |
+
+- Held-out error is lowest at τ = 3 h. The nested choice picks 3 h in every fold, and the chosen delay beats same-hour booking on held-out data in 7 of 7 months.
+- After the change, on unused hours, the best delay is τ = 3 h. The delay replicates.
+
+### 3b. What goes with the cold-store excess?
+
+At τ = 3 h, operating controls are added one at a time. If the excess were product heat alone, the store-to-plate ratio should not move. There are **no door-opening records** in the data, so door activity cannot be tested directly; staffed hours and running lines are the closest proxies, and they move together with packing, so this separates only part of the story.
+
+| model | r2 | plate_coef | store_coef | ratio | ratio_lo | ratio_hi |
+|---|---|---|---|---|---|---|
+| plate + store + outdoor (as in section 3) | 0.9327 | 0.2705 | 0.4044 | 1.50 | 1.38 | 1.60 |
+| + staffed hours (Mon-Sat 06-22) | 0.9481 | 0.2571 | 0.3185 | 1.24 | 1.12 | 1.36 |
+| + staffed + line A running + line B running | 0.9493 | 0.2537 | 0.2789 | 1.10 | 0.97 | 1.23 |
+| + hour of day (23 dummies) | 0.9410 | 0.2651 | 0.3868 | 1.46 | 1.31 | 1.60 |
+| + hour of day + line A + line B running | 0.9446 | 0.2578 | 0.2931 | 1.14 | 0.99 | 1.30 |
+
+- With every operating control, the ratio is 1.14 (95 % range 0.99-1.30), against 1.50 without them. Part of the excess goes with operating hours and running lines, not with product heat. What remains is consistent with 1.
 
 ## 4. Month by month
 
@@ -102,6 +169,8 @@ Fault week excluded. `known_thermal_mwh` is the computed thermal load only; the 
 ## 5. What step 1 settles and what it leaves
 
 - Settled: the computed terms are in kW of cooling, reproducible, and add up exactly to the litres in the records; each format is tested separately.
+- Settled: the cold-store delay of about 3 h holds on held-out months and replicates after the change.
+- Diagnosed, not explained: most of the cold-store term's extra electricity goes with staffed hours and running lines. That is an association; with no door records, the physical cause is not identified.
 - Left for step 3: the envelope UA and the base load, which must be fitted together with the chillers' efficiency. That is where identifiability is decided (η and the unknown load can trade off).
 - Left for step 2: whether glycol flow changed on 20 Jul (A7), which decides whether glycol ΔT can serve as an independent load measurement.
 

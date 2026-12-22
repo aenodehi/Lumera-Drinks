@@ -122,6 +122,8 @@ def test_capacity_not_used_beyond_range():
 
 
 def test_capacity_and_efficiency_are_different_quantities():
-    # at 35 °C: 544 kW of cooling at EER 2.5 needs 217.6 kW electric, below the 270 kW nameplate input
+    # capacity is kW of cooling, EER is cooling per kW electric: at 35 °C, 544 kW at EER 2.5 means 217.6 kW electric.
+    # This is arithmetic, not a validation: the 135 kW nameplate input has no stated rating condition (A23),
+    # so it is deliberately NOT compared with this figure.
     assert ph.capacity_kw(35) / ph.reference_eer_at_35c() == pytest.approx(217.6)
-    assert ph.capacity_kw(35) / ph.reference_eer_at_35c() < 2 * ph.ratings().chiller_elec_kw_each
+    assert ph.reference_eer_at_35c() == 2.5
