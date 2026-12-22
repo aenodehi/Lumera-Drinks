@@ -1,6 +1,6 @@
 # Lumera Drinks — Applied Scientist take-home
 
-**Where I stopped:** Shallows (depth 2 of 4), steps 1-2 of 7 done: energy balance (reviewed) and A7 investigation ([`work/shallows-a7.md`](work/shallows-a7.md), verdict Inconclusive). M4 physics model next. Shore summary: [`work/shore-summary.md`](work/shore-summary.md).
+**Where I stopped:** Shallows (depth 2 of 4), steps 1-2 of 7 done and independently reviewed: energy balance and A7 investigation ([`work/shallows-a7.md`](work/shallows-a7.md), verdict Inconclusive). M4 physics model next. Shore summary: [`work/shore-summary.md`](work/shore-summary.md).
 
 | Folder / file | What is in it |
 |---|---|
